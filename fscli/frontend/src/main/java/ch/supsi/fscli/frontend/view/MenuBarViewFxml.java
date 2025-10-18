@@ -1,0 +1,101 @@
+package ch.supsi.fscli.frontend.view;
+
+import ch.supsi.fscli.frontend.controller.EventHandler;
+import ch.supsi.fscli.frontend.model.AbstractModel;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+
+import java.io.IOException;
+import java.net.URL;
+
+public class MenuBarViewFxml implements ControlledFxView {
+
+    private static MenuBarViewFxml myself;
+
+    //private FilesystemEventHandler FilesystemEventHandler;
+    //private FilesystemModel FilesystemModel;
+
+    @FXML
+    private MenuBar menuBar;
+
+    @FXML
+    private Menu fileMenu;
+    @FXML
+    private Menu editMenu;
+    @FXML
+    private Menu helpMenu;
+
+    @FXML
+    private MenuItem newMenuItem;
+    @FXML
+    private MenuItem openMenuItem;
+    @FXML
+    private MenuItem saveMenuItem;
+    @FXML
+    private MenuItem saveAsMenuItem;
+    @FXML
+    private MenuItem quitMenuItem;
+    @FXML
+    private MenuItem preferencesMenuItem;
+    @FXML
+    private MenuItem aboutMenuItem;
+    @FXML
+    private MenuItem helpMenuItem;
+
+    private MenuBarViewFxml() {}
+
+    public static MenuBarViewFxml getInstance() {
+        if (myself == null) {
+            myself = new MenuBarViewFxml();
+
+            try {
+                URL fxmlUrl = MenuBarViewFxml.class.getResource("/menubar.fxml");
+                if (fxmlUrl != null) {
+                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    fxmlLoader.setController(myself);
+                    fxmlLoader.load();
+                }
+
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        return myself;
+    }
+
+    @Override
+    public void initialize(EventHandler eventHandler, AbstractModel model) {
+        this.createBehaviour();
+        //this.filesystemEventHandler = (FilesystemEventHandler) eventHandler;
+        //this.filesystemModel = (FilesystemModel) model;
+    }
+
+    private void createBehaviour() {
+        // new
+        //this.newMenuItem.setOnAction(event -> this.filesystemEventHandler.newGame());
+
+        // save
+        //this.saveMenuItem.setOnAction(event -> this.filesystemEventHandler.save());
+
+        // add event handlers for all necessary menu items
+        // ...
+    }
+
+    @Override
+    public Node getNode() {
+        return this.menuBar;
+    }
+
+    @Override
+    public void update() {
+        // get your data from the model, if needed
+        // then update this view here
+        System.out.println(this.getClass().getSimpleName() + " updated..." + System.currentTimeMillis());
+    }
+
+}
