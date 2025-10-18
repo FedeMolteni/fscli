@@ -1,4 +1,4 @@
-package ch.supsi.l10n.business;
+package ch.supsi.fscli.backend.business;
 
 import java.util.List;
 import java.util.Locale;

@@ -1,6 +1,6 @@
-package ch.supsi.l10n.dataaccess;
+package ch.supsi.fscli.backend.dataaccess;
 
-import ch.supsi.l10n.business.TranslationsDataAccessInterface;
+import ch.supsi.fscli.backend.business.TranslationsDataAccessInterface;
 
 import java.io.IOException;
 import java.io.InputStream;

@@ -1,7 +1,7 @@
-package ch.supsi.l10n.business;
+package ch.supsi.fscli.backend.business;
 
-import ch.supsi.l10n.application.PreferencesBusinessInterface;
-import ch.supsi.l10n.dataaccess.PreferencesPropertiesDataAccess;
+import ch.supsi.fscli.backend.application.PreferencesBusinessInterface;
+import ch.supsi.fscli.backend.dataaccess.PreferencesPropertiesDataAccess;
 
 import java.util.Properties;
 

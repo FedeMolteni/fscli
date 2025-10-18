@@ -1,4 +1,4 @@
-package ch.supsi.l10n.application;
+package ch.supsi.fscli.backend.application;
 
 public interface PreferencesBusinessInterface {
 

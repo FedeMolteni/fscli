@@ -1,7 +1,7 @@
-package ch.supsi.l10n.application;
+package ch.supsi.fscli.backend.application;
 
-import ch.supsi.l10n.business.PreferencesModel;
-import ch.supsi.l10n.business.TranslationsModel;
+import ch.supsi.fscli.backend.business.PreferencesModel;
+import ch.supsi.fscli.backend.business.TranslationsModel;
 
 public class TranslationsController {
 

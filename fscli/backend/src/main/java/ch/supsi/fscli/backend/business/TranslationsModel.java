@@ -1,7 +1,7 @@
-package ch.supsi.l10n.business;
+package ch.supsi.fscli.backend.business;
 
-import ch.supsi.l10n.application.TranslationsBusinessInterface;
-import ch.supsi.l10n.dataaccess.TranslationsPropertiesDataAccess;
+import ch.supsi.fscli.backend.application.TranslationsBusinessInterface;
+import ch.supsi.fscli.backend.dataaccess.TranslationsPropertiesDataAccess;
 
 import java.util.List;
 import java.util.Locale;

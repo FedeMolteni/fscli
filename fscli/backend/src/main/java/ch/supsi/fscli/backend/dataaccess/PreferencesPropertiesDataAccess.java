@@ -1,6 +1,6 @@
-package ch.supsi.l10n.dataaccess;
+package ch.supsi.fscli.backend.dataaccess;
 
-import ch.supsi.l10n.business.PreferencesDataAccessInterface;
+import ch.supsi.fscli.backend.business.PreferencesDataAccessInterface;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;

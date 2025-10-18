@@ -1,6 +1,6 @@
-package ch.supsi.l10n.application;
+package ch.supsi.fscli.backend.application;
 
-import ch.supsi.l10n.business.PreferencesModel;
+import ch.supsi.fscli.backend.business.PreferencesModel;
 
 public class PreferencesController {
 
