@@ -1,5 +1,7 @@
 package ch.supsi.fscli.frontend.view;
 
+import ch.supsi.fscli.backend.application.PreferencesController;
+import ch.supsi.fscli.backend.application.TranslationsController;
 import ch.supsi.fscli.frontend.controller.EventHandler;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
@@ -11,6 +13,8 @@ import javafx.scene.control.MenuItem;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 public class MenuBarViewFxml implements ControlledFxView {
 
@@ -18,6 +22,8 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     //private FilesystemEventHandler FilesystemEventHandler;
     //private FilesystemModel FilesystemModel;
+    private static final TranslationsController translationsController = TranslationsController.getInstance();
+    private static final PreferencesController preferencesController = PreferencesController.getInstance();;
 
     @FXML
     private MenuBar menuBar;
@@ -56,6 +62,11 @@ public class MenuBarViewFxml implements ControlledFxView {
                 URL fxmlUrl = MenuBarViewFxml.class.getResource("/menubar.fxml");
                 if (fxmlUrl != null) {
                     FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+
+                    Locale currentLocale = Locale.forLanguageTag(preferencesController.getPreference("language-tag").toString());
+                    ResourceBundle bundle = ResourceBundle.getBundle("i18n.labels", currentLocale);
+                    fxmlLoader.setResources(bundle);
+
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
