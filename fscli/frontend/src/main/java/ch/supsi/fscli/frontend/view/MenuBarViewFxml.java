@@ -87,11 +87,19 @@ public class MenuBarViewFxml implements ControlledFxView {
     }
 
     private void createBehaviour() {
+        System.out.println(this.getClass().getSimpleName() + " behaviour's created...");
+
         // new
         //this.newMenuItem.setOnAction(event -> this.filesystemEventHandler.newGame());
 
         // save
         //this.saveMenuItem.setOnAction(event -> this.filesystemEventHandler.save());
+
+        // quit
+        this.quitMenuItem.setOnAction(event -> {
+            System.out.println("Quit selected from menu.");
+            javafx.application.Platform.exit();
+        });
 
         // add event handlers for all necessary menu items
         // ...

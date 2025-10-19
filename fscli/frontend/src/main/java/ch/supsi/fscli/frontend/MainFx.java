@@ -32,6 +32,7 @@ public class MainFx extends Application {
 
         // FILE MENU
         menuBarView = MenuBarViewFxml.getInstance();
+        menuBarView.initialize(null, null);
 
         // COMMAND LINE
         this.enter = new Button("enter");
