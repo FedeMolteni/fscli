@@ -7,9 +7,7 @@ import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuBar;
-import javafx.scene.control.MenuItem;
+import javafx.scene.control.*;
 
 import java.io.IOException;
 import java.net.URL;
@@ -98,7 +96,31 @@ public class MenuBarViewFxml implements ControlledFxView {
         // quit
         this.quitMenuItem.setOnAction(event -> {
             System.out.println("Quit selected from menu.");
-            javafx.application.Platform.exit();
+
+            // TODO DA CAMBIARE CON IL IL METODO DEL CONTROLLER CHE RITORNA IL MODELLO!!!!!
+            AbstractModel model = new AbstractModel() {}; // placeholder
+
+            if (model.hasUnsavedChanges()) {
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                alert.setTitle("Conferma uscita");
+                alert.setHeaderText("Ci sono modifiche non salvate");
+                alert.setContentText("Sei sicuro di voler uscire senza salvare?");
+
+                ButtonType yesButton = new ButtonType("Sì");
+                ButtonType noButton = new ButtonType("No");
+
+                alert.getButtonTypes().setAll(yesButton, noButton);
+
+                alert.showAndWait().ifPresent(response -> {
+                    if (response == yesButton) {
+                        javafx.application.Platform.exit();
+                    } else {
+                        alert.close();
+                    }
+                });
+            } else {
+                javafx.application.Platform.exit();
+            }
         });
 
         // add event handlers for all necessary menu items
