@@ -1,5 +1,6 @@
 package ch.supsi.fscli.frontend;
 
+import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.MenuBarViewFxml;
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -32,7 +33,7 @@ public class MainFx extends Application {
 
         // FILE MENU
         menuBarView = MenuBarViewFxml.getInstance();
-        menuBarView.initialize(null, null);
+        menuBarView.initialize(null, new AbstractModel() {});
 
         // COMMAND LINE
         this.enter = new Button("enter");

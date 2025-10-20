@@ -3,6 +3,7 @@ package ch.supsi.fscli.frontend.view;
 import ch.supsi.fscli.backend.application.PreferencesController;
 import ch.supsi.fscli.backend.application.TranslationsController;
 import ch.supsi.fscli.frontend.controller.EventHandler;
+import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -19,7 +20,7 @@ public class MenuBarViewFxml implements ControlledFxView {
     private static MenuBarViewFxml myself;
 
     //private FilesystemEventHandler FilesystemEventHandler;
-    //private FilesystemModel FilesystemModel;
+    private AbstractModel filesystemModel;
     private static final TranslationsController translationsController = TranslationsController.getInstance();
     private static final PreferencesController preferencesController = PreferencesController.getInstance();;
 
@@ -81,7 +82,7 @@ public class MenuBarViewFxml implements ControlledFxView {
     public void initialize(EventHandler eventHandler, AbstractModel model) {
         this.createBehaviour();
         //this.filesystemEventHandler = (FilesystemEventHandler) eventHandler;
-        //this.filesystemModel = (FilesystemModel) model;
+        this.filesystemModel = model;
     }
 
     private void createBehaviour() {
@@ -97,30 +98,8 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.quitMenuItem.setOnAction(event -> {
             System.out.println("Quit selected from menu.");
 
-            // TODO DA CAMBIARE CON IL IL METODO DEL CONTROLLER CHE RITORNA IL MODELLO!!!!!
-            AbstractModel model = new AbstractModel() {}; // placeholder
-
-            if (model.hasUnsavedChanges()) {
-                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-                alert.setTitle("Conferma uscita");
-                alert.setHeaderText("Ci sono modifiche non salvate");
-                alert.setContentText("Sei sicuro di voler uscire senza salvare?");
-
-                ButtonType yesButton = new ButtonType("Sì");
-                ButtonType noButton = new ButtonType("No");
-
-                alert.getButtonTypes().setAll(yesButton, noButton);
-
-                alert.showAndWait().ifPresent(response -> {
-                    if (response == yesButton) {
-                        javafx.application.Platform.exit();
-                    } else {
-                        alert.close();
-                    }
-                });
-            } else {
-                javafx.application.Platform.exit();
-            }
+            QuitController quitController = QuitController.getInstance();
+            quitController.handleQuit(filesystemModel); // usa il model passato da initialize()
         });
 
         // add event handlers for all necessary menu items
