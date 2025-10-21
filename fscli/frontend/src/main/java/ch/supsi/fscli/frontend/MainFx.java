@@ -1,5 +1,6 @@
 package ch.supsi.fscli.frontend;
 
+import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.MenuBarViewFxml;
 import javafx.application.Application;
@@ -28,12 +29,14 @@ public class MainFx extends Application {
     private final TextArea outputView;
     private final TextArea logView;
 
+    private final AbstractModel currentModel = new AbstractModel() {};
+
     public MainFx() {
         this.applicationTitle = "filesystem command interpreter simulator";
 
         // FILE MENU
         menuBarView = MenuBarViewFxml.getInstance();
-        menuBarView.initialize(null, new AbstractModel() {});
+        menuBarView.initialize(null, currentModel);
 
         // COMMAND LINE
         this.enter = new Button("enter");
@@ -117,13 +120,11 @@ public class MainFx extends Application {
         primaryStage.setResizable(true);
         primaryStage.setScene(mainScene);
 
-        // on close
+        // on close (gestisce la chiusura tramite la "X" in alto alla finestra)
         primaryStage.setOnCloseRequest(e -> {
-            // send a command to the ApplicationExitController
-            // to handle to exit process...
-            //
-            // for new we just close the app directly
-            primaryStage.close();
+            e.consume(); // impedisce la chiusura automatica
+            QuitController quitController = QuitController.getInstance();
+            quitController.handleQuit(currentModel);
         });
 
         // show the primary stage
