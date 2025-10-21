@@ -4,6 +4,7 @@ import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.MenuBarViewFxml;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -121,6 +122,7 @@ public class MainFx extends Application {
         primaryStage.setScene(mainScene);
 
         // on close (gestisce la chiusura tramite la "X" in alto alla finestra)
+        Platform.setImplicitExit(false); // previene chiusura automatica --> intercetta Command+Q / Alt+F4
         primaryStage.setOnCloseRequest(e -> {
             e.consume(); // impedisce la chiusura automatica
             QuitController quitController = QuitController.getInstance();
