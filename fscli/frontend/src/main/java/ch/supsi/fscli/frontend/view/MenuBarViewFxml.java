@@ -22,7 +22,7 @@ public class MenuBarViewFxml implements ControlledFxView {
     //private FilesystemEventHandler FilesystemEventHandler;
     private AbstractModel filesystemModel;
     private static final TranslationsController translationsController = TranslationsController.getInstance();
-    private static final PreferencesController preferencesController = PreferencesController.getInstance();;
+    private static final PreferencesController preferencesController = PreferencesController.getInstance();
 
     @FXML
     private MenuBar menuBar;
@@ -104,6 +104,11 @@ public class MenuBarViewFxml implements ControlledFxView {
 
         // add event handlers for all necessary menu items
         // ...
+
+        aboutMenuItem.setOnAction(event -> {
+            AboutView aboutView = new AboutView();
+            aboutView.showAboutDialog();
+        });
     }
 
     @Override
