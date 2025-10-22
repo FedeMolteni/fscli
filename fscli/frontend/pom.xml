@@ -12,6 +12,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
+
+        <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
+
+        <authors>Manuela Mondini, Patrick Lapo Pernisi, Federico Molteni</authors>
     </properties>
 
     <dependencies>
@@ -31,7 +35,7 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
-            <version>26-ea+12</version>
+            <version>17.0.15</version>
         </dependency>
 
         <!-- TEST SCOPE  -->
@@ -52,6 +56,13 @@
 
     <build>
         <finalName>fscli</finalName>
+
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
 
         <plugins>
             <plugin>

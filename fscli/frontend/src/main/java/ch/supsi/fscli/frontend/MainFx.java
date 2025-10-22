@@ -37,6 +37,7 @@ public class MainFx extends Application {
 
         // FILE MENU
         menuBarView = MenuBarViewFxml.getInstance();
+        //TODO per ora eventHandler è settato a null
         menuBarView.initialize(null, currentModel);
 
         // COMMAND LINE
