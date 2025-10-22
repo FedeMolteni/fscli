@@ -30,4 +30,14 @@ public class PreferencesController {
         return this.preferencesModel.getPreference(key);
     }
 
+    /**
+     * Set the value for the given key and persist the changes.
+     *
+     * @param key
+     * @param value
+     */
+    public void setPreference(String key, Object value) {
+        this.preferencesModel.setPreference(key, value);
+    }
+
 }

@@ -44,4 +44,13 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         return userPreferences.get(key);
     }
 
+    @Override
+    public void setPreference(String key, Object value) {
+        if (key == null || key.isEmpty() || value == null) {
+            return;
+        }
+
+        this.userPreferences.setProperty(key, value.toString());
+        this.preferencesDao.savePreferences(this.userPreferences);
+    }
 }

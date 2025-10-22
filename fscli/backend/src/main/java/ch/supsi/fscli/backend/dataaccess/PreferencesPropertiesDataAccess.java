@@ -136,4 +136,21 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
         return userPreferences;
     }
 
+    @Override
+    public void savePreferences(Properties preferences) {
+        if (preferences == null) {
+            return;
+        }
+
+        if (!userPreferencesDirectoryExists()) {
+            this.createUserPreferencesDirectory();
+        }
+
+        // Salvataggio delle properties sul file
+        try (FileOutputStream outputStream = new FileOutputStream(String.valueOf(this.getUserPreferencesFilePath()))) {
+            preferences.store(outputStream, "User Preferences");
+        } catch (IOException e) {
+            System.err.println("Error saving user preferences: " + e.getMessage());
+        }
+    }
 }
