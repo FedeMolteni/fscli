@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<ScrollPane fx:id="logScrollPane"
+            fitToHeight="true"
+            fitToWidth="true"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets top="7.0" right="7.0" bottom="7.0" left="7.0" />
+    </padding>
+    <content>
+        <TextArea fx:id="logArea" text="%log.default" wrapText="true" />
+    </content>
+</ScrollPane>

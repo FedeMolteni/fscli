@@ -3,32 +3,27 @@ package ch.supsi.fscli.frontend;
 import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
+import ch.supsi.fscli.frontend.view.LogViewFxml;
 import ch.supsi.fscli.frontend.view.MenuBarViewFxml;
+import ch.supsi.fscli.frontend.view.OutputViewFxml;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class MainFx extends Application {
     private static final int PREF_INSETS_SIZE = 7;
-    private static final int PREF_COMMAND_SPACER_WIDTH = 11;
-    private static final int COMMAND_LINE_PREF_COLUMN_COUNT = 72;
-    private static final int PREF_OUTPUT_VIEW_ROW_COUNT = 25;
     private static final int PREF_LOG_VIEW_ROW_COUNT = 5;
 
     private final String applicationTitle;
     private final MenuBarViewFxml menuBarView;
     private final CommandLineViewFxml commandLineView;
-
-    private final TextArea outputView;
-    private final TextArea logView;
+    private final OutputViewFxml outputView;
+    private final LogViewFxml logView;
 
     private final AbstractModel currentModel = new AbstractModel() {};
 
@@ -43,15 +38,13 @@ public class MainFx extends Application {
         commandLineView = CommandLineViewFxml.getInstance();
         commandLineView.initialize(null, currentModel);
 
-        // OUTPUT VIEW (to be encapsulated properly)
-        this.outputView = new TextArea();
-        this.outputView.setId("outputView");
-        this.outputView.appendText("This is an example output text...\n");
+        // OUTPUT VIEW
+        outputView = OutputViewFxml.getInstance();
+        outputView.initialize(currentModel);
 
-        // LOG VIEW (to be encapsulated properly)
-        this.logView = new TextArea();
-        this.logView.setId("logView");
-        this.logView.appendText("This is an example log text...\n");
+        // LOG VIEW
+        logView = LogViewFxml.getInstance();
+        logView.initialize(currentModel);
     }
 
     @Override
@@ -62,33 +55,11 @@ public class MainFx extends Application {
                 commandLineView.getNode()
         );
 
-        // output view
-        this.outputView.setPrefRowCount(PREF_OUTPUT_VIEW_ROW_COUNT);
-        this.outputView.setEditable(false);
-
-        // scroll pane to hold the output view
-        ScrollPane centerPane = new ScrollPane();
-        centerPane.setFitToHeight(true);
-        centerPane.setFitToWidth(true);
-        centerPane.setPadding(new Insets(PREF_INSETS_SIZE));
-        centerPane.setContent(this.outputView);
-
-        // log view
-        this.logView.setPrefRowCount(PREF_LOG_VIEW_ROW_COUNT);
-        this.logView.setEditable(false);
-
-        // scroll pane to hold log view
-        ScrollPane bottomPane = new ScrollPane();
-        bottomPane.setFitToHeight(true);
-        bottomPane.setFitToWidth(true);
-        bottomPane.setPadding(new Insets(PREF_INSETS_SIZE));
-        bottomPane.setContent(this.logView);
-
         // root pane
         BorderPane rootPane = new BorderPane();
         rootPane.setTop(top);
-        rootPane.setCenter(centerPane);
-        rootPane.setBottom(bottomPane);
+        rootPane.setCenter(outputView.getNode());
+        rootPane.setBottom(logView.getNode());
 
         // scene
         Scene mainScene = new Scene(rootPane);
