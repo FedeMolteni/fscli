@@ -19,9 +19,8 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     private static MenuBarViewFxml myself;
 
-    //private FilesystemEventHandler FilesystemEventHandler;
+    //private FileSystemController fileSystemController;
     private AbstractModel filesystemModel;
-    private static final TranslationsController translationsController = TranslationsController.getInstance();
     private static final PreferencesController preferencesController = PreferencesController.getInstance();
 
     @FXML
@@ -79,35 +78,32 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     @Override
     public void initialize(EventHandler eventHandler, AbstractModel model) {
-        this.createBehaviour();
-        //this.filesystemEventHandler = (FilesystemEventHandler) eventHandler;
-        this.filesystemModel = model;
+        createBehaviour();
+        //fileSystemController = (FileSystemController) eventHandler;
+        filesystemModel = model;
     }
 
     private void createBehaviour() {
-        System.out.println(this.getClass().getSimpleName() + " behaviour's created...");
+        // add here event handlers for all necessary menu items
 
         // new
-        //this.newMenuItem.setOnAction(event -> this.filesystemEventHandler.newGame());
+        //newMenuItem.setOnAction(event -> this.fileSystemController.new());
 
         // save
-        //this.saveMenuItem.setOnAction(event -> this.filesystemEventHandler.save());
+        //saveMenuItem.setOnAction(event -> this.fileSystemController.save());
 
         // quit
         this.quitMenuItem.setOnAction(event -> {
-            System.out.println("Quit selected from menu.");
-
             QuitController quitController = QuitController.getInstance();
             quitController.handleQuit(filesystemModel);
         });
-
-        // add event handlers for all necessary menu items
-        // ...
 
         aboutMenuItem.setOnAction(event -> {
             AboutView aboutView = new AboutView();
             aboutView.showAboutDialog();
         });
+
+        System.out.println(this.getClass().getSimpleName() + " behaviour's created...");
     }
 
     @Override
