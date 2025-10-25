@@ -78,9 +78,9 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     @Override
     public void initialize(EventHandler eventHandler, AbstractModel model) {
-        createBehaviour();
         //fileSystemController = (FileSystemController) eventHandler;
         filesystemModel = model;
+        createBehaviour();
     }
 
     private void createBehaviour() {

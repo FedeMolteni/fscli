@@ -98,10 +98,11 @@ public class MainFx extends Application {
         primaryStage.setResizable(true);
         primaryStage.setScene(mainScene);
 
-        // on close (gestisce la chiusura tramite la "X" in alto alla finestra)
-        Platform.setImplicitExit(false); // previene chiusura automatica --> intercetta Command+Q / Alt+F4
+        // handle window close request (alt + f4)
+        Platform.setImplicitExit(false);
         primaryStage.setOnCloseRequest(e -> {
-            e.consume(); // impedisce la chiusura automatica
+            // ignore close request
+            e.consume();
             QuitController quitController = QuitController.getInstance();
             quitController.handleQuit(currentModel);
         });
