@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
-<MenuBar fx:id="menuBar" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">
+<MenuBar fx:id="menuBar" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
     <Menu fx:id="fileMenu" mnemonicParsing="false" text="%menu.file">
         <MenuItem fx:id="newMenuItem" mnemonicParsing="false" disable="true" text="%menu.file.new"/>
         <MenuItem fx:id="openMenuItem" mnemonicParsing="false" disable="false" text="%menu.file.open"/>

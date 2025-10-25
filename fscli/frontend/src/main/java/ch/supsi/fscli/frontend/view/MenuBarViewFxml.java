@@ -69,7 +69,6 @@ public class MenuBarViewFxml implements ControlledFxView {
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
-
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -99,7 +98,7 @@ public class MenuBarViewFxml implements ControlledFxView {
             System.out.println("Quit selected from menu.");
 
             QuitController quitController = QuitController.getInstance();
-            quitController.handleQuit(filesystemModel); // usa il model passato da initialize()
+            quitController.handleQuit(filesystemModel);
         });
 
         // add event handlers for all necessary menu items

@@ -2,6 +2,7 @@ package ch.supsi.fscli.frontend;
 
 import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
 import ch.supsi.fscli.frontend.view.MenuBarViewFxml;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -24,9 +25,8 @@ public class MainFx extends Application {
 
     private final String applicationTitle;
     private final MenuBarViewFxml menuBarView;
-    private final Label commandLineLabel;
-    private final Button enter;
-    private final TextField commandLine;
+    private final CommandLineViewFxml commandLineView;
+
     private final TextArea outputView;
     private final TextArea logView;
 
@@ -41,11 +41,8 @@ public class MainFx extends Application {
         menuBarView.initialize(null, currentModel);
 
         // COMMAND LINE
-        this.enter = new Button("enter");
-        this.enter.setId("enter");
-
-        this.commandLineLabel = new Label("command");
-        this.commandLine = new TextField();
+        commandLineView = CommandLineViewFxml.getInstance();
+        commandLineView.initialize(null, currentModel);
 
         // OUTPUT VIEW (to be encapsulated properly)
         this.outputView = new TextArea();
@@ -60,30 +57,10 @@ public class MainFx extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        // command line
-        this.commandLine.setPrefColumnCount(COMMAND_LINE_PREF_COLUMN_COUNT);
-
-        // horizontal box to hold the command line
-        HBox commandLinePane = new HBox();
-        commandLinePane.setAlignment(Pos.BASELINE_LEFT);
-        commandLinePane.setPadding(new Insets(PREF_INSETS_SIZE));
-
-        Region spacer1 = new Region();
-        spacer1.setPrefWidth(PREF_COMMAND_SPACER_WIDTH);
-
-        Region spacer2 = new Region();
-        spacer2.setPrefWidth(PREF_COMMAND_SPACER_WIDTH);
-
-        commandLinePane.getChildren().add(this.commandLineLabel);
-        commandLinePane.getChildren().add(spacer1);
-        commandLinePane.getChildren().add(this.commandLine);
-        commandLinePane.getChildren().add(spacer2);
-        commandLinePane.getChildren().add(this.enter);
-
         // vertical pane to hold the menu bar and the command line
         VBox top = new VBox(
-                this.menuBarView.getNode(),
-                commandLinePane
+                menuBarView.getNode(),
+                commandLineView.getNode()
         );
 
         // output view
