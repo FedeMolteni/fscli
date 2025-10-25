@@ -2,6 +2,7 @@ package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.backend.application.PreferencesController;
 import ch.supsi.fscli.frontend.controller.EventHandler;
+import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -41,23 +42,9 @@ public class CommandLineViewFxml implements ControlledFxView {
     public static CommandLineViewFxml getInstance() {
         if (myself == null) {
             myself = new CommandLineViewFxml();
-
-            try {
-                URL fxmlUrl = CommandLineViewFxml.class.getResource("/commandline.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
-
-                    Locale currentLocale = Locale.forLanguageTag(preferencesController.getPreference("language-tag").toString());
-                    ResourceBundle bundle = ResourceBundle.getBundle("i18n.labels", currentLocale);
-                    fxmlLoader.setResources(bundle);
-
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+            FxmlViewLoader.getInstance().load(myself, "/commandline.fxml");
         }
+
         return myself;
     }
 
