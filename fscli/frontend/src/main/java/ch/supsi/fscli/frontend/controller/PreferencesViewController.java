@@ -7,9 +7,12 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class PreferencesViewController {
+    @FXML
+    private VBox rootPane;
 
     @FXML
     private ComboBox<String> languageComboBox;
@@ -41,6 +44,10 @@ public class PreferencesViewController {
         cancelButton.setOnAction(event -> handleCancel());
     }
 
+    public VBox getRootNode() {
+        return rootPane;
+    }
+
     // Method to pass the Stage to the controller
     public void setDialogStage(Stage dialogStage) {
         this.dialogStage = dialogStage;
@@ -54,9 +61,9 @@ public class PreferencesViewController {
 
         // Notify the user that a restart is required
         showAlert(
-                translationsController.translate("restart.title"),
-                translationsController.translate("restart.header"),
-                translationsController.translate("restart.content")
+                translationsController.translate("menu.restart.title"),
+                translationsController.translate("menu.restart.header"),
+                translationsController.translate("menu.restart.content")
         );
 
         dialogStage.close();

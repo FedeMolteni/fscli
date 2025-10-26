@@ -84,9 +84,16 @@ public class MenuBarViewFxml implements ControlledFxView {
             quitController.handleQuit(filesystemModel);
         });
 
+        // about
         aboutMenuItem.setOnAction(event -> {
             AboutView aboutView = new AboutView();
             aboutView.showAboutDialog();
+        });
+
+        // preferences
+        preferencesMenuItem.setOnAction(event -> {
+            PreferencesViewFxml preferencesDialog = new PreferencesViewFxml();
+            preferencesDialog.showDialog();
         });
 
         System.out.println(this.getClass().getSimpleName() + " behaviour's created...");
