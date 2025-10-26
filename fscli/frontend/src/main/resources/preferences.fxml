@@ -9,11 +9,11 @@
         <Insets top="15" right="15" bottom="15" left="15"/>
     </padding>
     <GridPane hgap="10" vgap="10">
-        <Label text="%preferences.language" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+        <Label text="%menu.preferences.language" GridPane.rowIndex="0" GridPane.columnIndex="0" />
         <ComboBox fx:id="languageComboBox" prefWidth="150" GridPane.rowIndex="0" GridPane.columnIndex="1" />
     </GridPane>
     <HBox spacing="10" alignment="CENTER_RIGHT">
-        <Button fx:id="saveButton" text="%preferences.save" />
-        <Button fx:id="cancelButton" text="%preferences.cancel" />
+        <Button fx:id="saveButton" text="%menu.preferences.save" />
+        <Button fx:id="cancelButton" text="%menu.preferences.cancel" />
     </HBox>
 </VBox>
