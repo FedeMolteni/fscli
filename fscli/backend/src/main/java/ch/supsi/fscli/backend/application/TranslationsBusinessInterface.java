@@ -1,5 +1,7 @@
 package ch.supsi.fscli.backend.application;
 
+import java.util.List;
+
 public interface TranslationsBusinessInterface {
 
     boolean isSupportedLanguageTag(String languageTag);
@@ -8,4 +10,5 @@ public interface TranslationsBusinessInterface {
 
     String translate(String key);
 
+    List<String> getSupportedLanguageTags();
 }

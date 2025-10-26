@@ -3,6 +3,8 @@ package ch.supsi.fscli.backend.application;
 import ch.supsi.fscli.backend.business.PreferencesModel;
 import ch.supsi.fscli.backend.business.TranslationsModel;
 
+import java.util.List;
+
 public class TranslationsController {
 
     private static TranslationsController myself;
@@ -36,6 +38,10 @@ public class TranslationsController {
      */
     public String translate(String key) {
         return this.translationsModel.translate(key);
+    }
+
+    public List<String> getSupportedLanguageTags() {
+        return this.translationsModel.getSupportedLanguageTags();
     }
 
 }
