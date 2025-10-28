@@ -1,5 +1,6 @@
 package ch.supsi.fscli.frontend.view;
 
+import ch.supsi.fscli.backend.application.TranslationsController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
@@ -37,6 +38,12 @@ public class LogViewFxml implements UncontrolledFxView {
     private void createBehaviour() {
         logArea.setEditable(false);
         System.out.println(this.getClass().getSimpleName() + " behaviour's created...");
+    }
+
+    public void appendLocalizedMessage(String key) {
+        var translations = TranslationsController.getInstance();
+        String message = translations.translate(key);
+        logArea.appendText("\n" + message);
     }
 
     @Override

@@ -6,6 +6,7 @@ import ch.supsi.fscli.frontend.controller.EventHandler;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.view.LogViewFxml;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -74,9 +75,11 @@ public class MenuBarViewFxml implements ControlledFxView {
 
         // new
         //newMenuItem.setOnAction(event -> this.fileSystemController.new());
+        //LogViewFxml.getInstance().appendLocalizedMessage("    ");
 
         // save
         //saveMenuItem.setOnAction(event -> this.fileSystemController.save());
+        //LogViewFxml.getInstance().appendLocalizedMessage("    ");
 
         // quit
         this.quitMenuItem.setOnAction(event -> {
@@ -94,7 +97,15 @@ public class MenuBarViewFxml implements ControlledFxView {
         preferencesMenuItem.setOnAction(event -> {
             PreferencesViewFxml preferencesDialog = new PreferencesViewFxml();
             preferencesDialog.showDialog();
+            LogViewFxml.getInstance().appendLocalizedMessage("log.openedPreferences");
         });
+
+        // help
+        helpMenuItem.setOnAction(event -> {
+            //TODO Logica per aprire finestra di help
+            LogViewFxml.getInstance().appendLocalizedMessage("log.openedHelp");
+        });
+
 
         System.out.println(this.getClass().getSimpleName() + " behaviour's created...");
     }
