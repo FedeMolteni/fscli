@@ -3,6 +3,7 @@ package ch.supsi.fscli.frontend.view;
 import ch.supsi.fscli.backend.application.PreferencesController;
 import ch.supsi.fscli.backend.application.TranslationsController;
 import ch.supsi.fscli.frontend.controller.EventHandler;
+import ch.supsi.fscli.frontend.controller.FeedbackController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
@@ -24,6 +25,7 @@ public class MenuBarViewFxml implements ControlledFxView {
     //private FileSystemController fileSystemController;
     private AbstractModel filesystemModel;
     private static final PreferencesController preferencesController = PreferencesController.getInstance();
+    private final FeedbackController feedbackController = FeedbackController.getInstance();
 
     @FXML
     private MenuBar menuBar;
@@ -75,11 +77,11 @@ public class MenuBarViewFxml implements ControlledFxView {
 
         // new
         //newMenuItem.setOnAction(event -> this.fileSystemController.new());
-        //LogViewFxml.getInstance().appendLocalizedMessage("    ");
+        //feedbackController.appendLocalizedMessage("    ");
 
         // save
         //saveMenuItem.setOnAction(event -> this.fileSystemController.save());
-        //LogViewFxml.getInstance().appendLocalizedMessage("    ");
+        //feedbackController.appendLocalizedMessage("    ");
 
         // quit
         this.quitMenuItem.setOnAction(event -> {
@@ -97,13 +99,13 @@ public class MenuBarViewFxml implements ControlledFxView {
         preferencesMenuItem.setOnAction(event -> {
             PreferencesViewFxml preferencesDialog = new PreferencesViewFxml();
             preferencesDialog.showDialog();
-            LogViewFxml.getInstance().appendLocalizedMessage("log.openedPreferences");
+            feedbackController.appendLocalizedMessage("log.openedPreferences");
         });
 
         // help
         helpMenuItem.setOnAction(event -> {
             //TODO Logica per aprire finestra di help
-            LogViewFxml.getInstance().appendLocalizedMessage("log.openedHelp");
+            feedbackController.appendLocalizedMessage("log.openedHelp");
         });
 
 
