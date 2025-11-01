@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Spinner;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -16,6 +17,9 @@ public class PreferencesViewController {
 
     @FXML
     private ComboBox<String> languageComboBox;
+
+    @FXML
+    private Spinner<Integer> columnsSpinner;
 
     @FXML
     private Button saveButton;
@@ -39,6 +43,18 @@ public class PreferencesViewController {
         String currentLanguage = preferencesController.getPreference("language-tag").toString();
         languageComboBox.setValue(currentLanguage);
 
+        // Initialize commandlineColumns with preferences
+        try {
+            Object commandlineColumnPref = preferencesController.getPreference("commandline.columns");
+            if (commandlineColumnPref != null) {
+                int currentColumns = Integer.parseInt(commandlineColumnPref.toString());
+                columnsSpinner.getValueFactory().setValue(currentColumns);
+            }
+        } catch (NumberFormatException e) {
+            System.err.println("Valore non valido per commandline.columns: " + e.getMessage());
+            // The fallback value will be the one defined in FXML (initialValue="50")
+        }
+
         // Set the button actions
         saveButton.setOnAction(event -> handleSave());
         cancelButton.setOnAction(event -> handleCancel());
@@ -58,6 +74,10 @@ public class PreferencesViewController {
 
         // Save the new preference using the backend controller
         preferencesController.setPreference("language-tag", selectedLanguage);
+
+        // Save the new number of commandline columns
+        Integer selectedColumns = columnsSpinner.getValue();
+        preferencesController.setPreference("commandline.columns", selectedColumns.toString());
 
         // Notify the user that a restart is required
         showAlert(
