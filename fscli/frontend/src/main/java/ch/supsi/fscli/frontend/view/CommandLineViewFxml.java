@@ -9,6 +9,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 
 public class CommandLineViewFxml implements ControlledFxView {
@@ -55,6 +56,25 @@ public class CommandLineViewFxml implements ControlledFxView {
 
         // enter character sent with cursor in text field
         //commandLine.setOnAction(event ->  fileSystemController.processCommand());
+
+        try {
+            Object columnPref = preferencesController.getPreference("commandline.columns");
+            int columns = 50; // Fallback value (matches the original FXML)
+            if (columnPref != null) {
+                columns = Integer.parseInt(columnPref.toString());
+            }
+            // Used to adapt the initial width of the window as in the Non-functional requirements
+            commandLine.setPrefColumnCount(columns);
+
+            // Set an effective limit on the number of characters that can be typed
+            final int maxChars = columns;
+            commandLine.setTextFormatter(new TextFormatter<String>(change ->
+                    change.getControlNewText().length() <= maxChars ? change : null
+            ));
+        } catch (NumberFormatException e) {
+            System.err.println("Valore non valido per commandline.columns, uso il default. Errore: " + e.getMessage());
+            commandLine.setPrefColumnCount(50); // Fallback
+        }
     }
 
     @Override
