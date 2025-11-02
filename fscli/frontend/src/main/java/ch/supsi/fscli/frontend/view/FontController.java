@@ -1,6 +1,5 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.backend.application.PreferencesController;
 import javafx.scene.Node;
 
 public class FontController {

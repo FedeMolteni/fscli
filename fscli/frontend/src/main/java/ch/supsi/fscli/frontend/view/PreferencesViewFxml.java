@@ -1,7 +1,6 @@
 package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.backend.application.PreferencesController;
-import ch.supsi.fscli.backend.application.TranslationsController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.controller.PreferencesViewController;
 import javafx.scene.Scene;
