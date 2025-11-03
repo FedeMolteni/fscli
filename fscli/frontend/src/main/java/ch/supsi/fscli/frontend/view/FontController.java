@@ -21,6 +21,7 @@ public final class FontController {
         String fontStyle = String.format(Locale.US, "-fx-font-family: '%s'; -fx-font-size: %.1f;",
                 fontFamily, fontSize);
 
+        // Apply CSS to node & children
         node.setStyle(fontStyle + node.getStyle());
     }
 
