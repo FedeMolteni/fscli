@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -8,7 +7,6 @@
 <?import javafx.scene.control.SpinnerValueFactory.IntegerSpinnerValueFactory?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-
 <VBox fx:id="rootPane" spacing="10.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
     <padding>
         <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
@@ -16,14 +14,12 @@
     <children>
         <Label text="%menu.preferences.language" />
         <ComboBox fx:id="languageComboBox" prefWidth="250.0" />
-
         <Label text="%menu.preferences.columns.label" />
         <Spinner fx:id="columnsSpinner" editable="true">
             <valueFactory>
                 <SpinnerValueFactory.IntegerSpinnerValueFactory min="10" max="100" initialValue="50" amountToStepBy="1" />
             </valueFactory>
         </Spinner>
-
         <HBox alignment="BOTTOM_RIGHT" spacing="10.0" VBox.vgrow="ALWAYS">
             <children>
                 <Button fx:id="saveButton" defaultButton="true" text="%menu.preferences.save" />

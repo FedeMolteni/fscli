@@ -55,6 +55,7 @@ public class PreferencesViewFxml {
         dialogStage.showAndWait();
     }
 
+    // This method is called automatically because of the FXML annotation
     @FXML
     private void initialize() {
         languageComboBox.setItems(FXCollections.observableArrayList(
