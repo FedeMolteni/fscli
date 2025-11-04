@@ -49,8 +49,12 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         if (key == null || key.isEmpty() || value == null) {
             return;
         }
-
         this.userPreferences.setProperty(key, value.toString());
+        // non salva qui
+    }
+
+    public void savePreferences() {
         this.preferencesDao.savePreferences(this.userPreferences);
     }
+
 }

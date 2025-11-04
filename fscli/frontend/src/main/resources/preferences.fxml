@@ -32,6 +32,16 @@
             </valueFactory>
         </Spinner>
 
+        <HBox spacing="10">
+            <Label text="%preferences.visible-lines-log" />
+            <Spinner fx:id="logLinesSpinner" min="3" max="30" initialValue="5" />
+        </HBox>
+
+        <HBox spacing="10">
+            <Label text="%preferences.visible-lines-output" />
+            <Spinner fx:id="outputLinesSpinner" min="3" max="30" initialValue="5" />
+        </HBox>
+
         <HBox alignment="BOTTOM_RIGHT" spacing="10.0" VBox.vgrow="ALWAYS">
             <children>
                 <Button fx:id="saveButton" defaultButton="true" text="%menu.preferences.save" />

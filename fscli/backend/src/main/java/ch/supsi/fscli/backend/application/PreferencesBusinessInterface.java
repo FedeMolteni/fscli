@@ -8,4 +8,5 @@ public interface PreferencesBusinessInterface {
 
     void setPreference(String key, Object value);
 
+    void savePreferences();
 }

@@ -1,5 +1,6 @@
 package ch.supsi.fscli.frontend.controller;
 
+import ch.supsi.fscli.backend.application.PreferencesController;
 import ch.supsi.fscli.backend.application.TranslationsController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.application.Platform;
@@ -47,6 +48,7 @@ public class QuitController implements QuitInterface{
                 }
             });
         } else {
+            PreferencesController.getInstance().savePreferences();
             Platform.exit();
         }
     }

@@ -1,7 +1,6 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.backend.application.PreferencesController;
-import ch.supsi.fscli.backend.application.TranslationsController;
+import ch.supsi.fscli.frontend.controller.FrontendPreferencesController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -33,13 +32,19 @@ public class PreferencesViewFxml {
     private Spinner<Integer> columnsSpinner;
 
     @FXML
+    private Spinner<Integer> logLinesSpinner;
+
+    @FXML
+    private Spinner<Integer> outputLinesSpinner;
+
+    @FXML
     private Button saveButton;
 
     @FXML
     private Button cancelButton;
 
     private Stage dialogStage;
-    private final PreferencesController backendPreferences = PreferencesController.getInstance();
+    private final FrontendPreferencesController frontendPreferencesController = FrontendPreferencesController.getInstance();
     private final TranslationsController translationsController = TranslationsController.getInstance();
 
     public void showDialog() {
@@ -62,33 +67,33 @@ public class PreferencesViewFxml {
         languageComboBox.setItems(FXCollections.observableArrayList(
                 translationsController.getSupportedLanguageTags()
         ));
-        String currentLanguage = backendPreferences.getPreference("language-tag").toString();
+        String currentLanguage = frontendPreferencesController.getPreference("language-tag").toString();
         languageComboBox.setValue(currentLanguage);
 
         // Log Area Font Family
         logFontFamilyComboBox.setItems(FXCollections.observableArrayList(Font.getFamilies()));
-        Object currentFontPref = backendPreferences.getPreference("log.font-family");
+        Object currentFontPref = frontendPreferencesController.getPreference("log.font-family");
         String currentFont = (currentFontPref != null) ? currentFontPref.toString() : "Arial"; // Default
         logFontFamilyComboBox.setValue(currentFont);
 
         // Log Area Font Size
-        Object logFontSizePref = backendPreferences.getPreference("log.font-size");
+        Object logFontSizePref = frontendPreferencesController.getPreference("log.font-size");
         if (logFontSizePref != null) {
             logFontSizeSpinner.getValueFactory().setValue(Integer.parseInt(logFontSizePref.toString()));
         }
 
         // Columns
-        Object commandlineColumnsPref = backendPreferences.getPreference("commandline.columns");
+        Object commandlineColumnsPref = frontendPreferencesController.getPreference("commandline.columns");
         if (commandlineColumnsPref != null) {
             columnsSpinner.getValueFactory().setValue(Integer.parseInt(commandlineColumnsPref.toString()));
         }
 
         // Save button
         saveButton.setOnAction(e -> {
-            backendPreferences.setPreference("language-tag", languageComboBox.getValue());
-            backendPreferences.setPreference("log.font-family", logFontFamilyComboBox.getValue());
-            backendPreferences.setPreference("log.font-size", logFontSizeSpinner.getValue());
-            backendPreferences.setPreference("commandline.columns", columnsSpinner.getValue());
+            frontendPreferencesController.setPreference("language-tag", languageComboBox.getValue());
+            frontendPreferencesController.setPreference("log.font-family", logFontFamilyComboBox.getValue());
+            frontendPreferencesController.setPreference("log.font-size", logFontSizeSpinner.getValue());
+            frontendPreferencesController.setPreference("commandline.columns", columnsSpinner.getValue());
 
             showRestartAlert();
             dialogStage.close();

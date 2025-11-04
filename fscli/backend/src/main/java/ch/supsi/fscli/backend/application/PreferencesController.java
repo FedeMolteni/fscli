@@ -40,4 +40,8 @@ public class PreferencesController {
         this.preferencesModel.setPreference(key, value);
     }
 
+    public void savePreferences() {
+        this.preferencesModel.savePreferences();
+    }
+
 }
