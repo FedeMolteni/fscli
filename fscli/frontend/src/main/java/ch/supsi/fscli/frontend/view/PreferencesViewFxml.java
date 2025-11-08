@@ -1,6 +1,7 @@
 package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.frontend.controller.FrontendPreferencesController;
+import ch.supsi.fscli.frontend.controller.FrontendTranslationController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -45,7 +46,7 @@ public class PreferencesViewFxml {
 
     private Stage dialogStage;
     private final FrontendPreferencesController frontendPreferencesController = FrontendPreferencesController.getInstance();
-    private final TranslationsController translationsController = TranslationsController.getInstance();
+    private final FrontendTranslationController translationsController = FrontendTranslationController.getInstance();
 
     public void showDialog() {
         FxmlViewLoader.getInstance().load(this, "/preferences.fxml");

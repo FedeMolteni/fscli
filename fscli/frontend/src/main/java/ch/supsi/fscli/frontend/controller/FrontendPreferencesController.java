@@ -8,11 +8,9 @@ public class FrontendPreferencesController {
     private static FrontendPreferencesController instance;
 
     private final PreferencesController backendPreferences;
-    private final TranslationsController translationsController;
 
     private FrontendPreferencesController() {
         this.backendPreferences = PreferencesController.getInstance();
-        this.translationsController = TranslationsController.getInstance();
     }
 
     public static FrontendPreferencesController getInstance() {
