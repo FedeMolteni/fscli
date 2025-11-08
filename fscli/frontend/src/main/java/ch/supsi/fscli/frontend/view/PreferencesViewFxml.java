@@ -95,7 +95,7 @@ public class PreferencesViewFxml {
             frontendPreferencesController.setPreference("log.font-family", logFontFamilyComboBox.getValue());
             frontendPreferencesController.setPreference("log.font-size", logFontSizeSpinner.getValue());
             frontendPreferencesController.setPreference("commandline.columns", columnsSpinner.getValue());
-
+            frontendPreferencesController.savePreferences();
             showRestartAlert();
             dialogStage.close();
         });
