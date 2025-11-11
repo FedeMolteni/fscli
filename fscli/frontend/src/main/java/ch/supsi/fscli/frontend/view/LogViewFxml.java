@@ -1,13 +1,15 @@
 package ch.supsi.fscli.frontend.view;
 
+import ch.supsi.fscli.frontend.controller.FontController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
-public class LogViewFxml implements UncontrolledFxView, FeedbackView {
+public class LogViewFxml implements UncontrolledFxView {
 
     private static LogViewFxml myself;
     private AbstractModel filesystemModel;
@@ -30,6 +32,9 @@ public class LogViewFxml implements UncontrolledFxView, FeedbackView {
 
     @Override
     public void initialize(AbstractModel model) {
+        Parent root = FxmlViewLoader.getInstance().load(myself, "/log.fxml");
+        FontController.applyFont(root, "log");
+
         filesystemModel = model;
         createBehaviour();
     }
@@ -47,10 +52,5 @@ public class LogViewFxml implements UncontrolledFxView, FeedbackView {
     @Override
     public void update() {
         System.out.println(this.getClass().getSimpleName() + " updated..." + System.currentTimeMillis());
-    }
-
-    @Override
-    public void appendMessage(String message) {
-        logArea.appendText("\n" + message);
     }
 }

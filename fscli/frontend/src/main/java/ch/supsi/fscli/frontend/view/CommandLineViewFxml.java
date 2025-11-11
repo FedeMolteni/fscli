@@ -5,11 +5,18 @@ import ch.supsi.fscli.frontend.controller.EventHandler;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextBoundsType;
 
 public class CommandLineViewFxml implements ControlledFxView {
 
@@ -55,6 +62,95 @@ public class CommandLineViewFxml implements ControlledFxView {
 
         // enter character sent with cursor in text field
         //commandLine.setOnAction(event ->  fileSystemController.processCommand());
+
+        try {
+            Object columnPref = preferencesController.getPreference("commandline.columns");
+            int columns = 50; // Fallback value (matches the original FXML)
+            if (columnPref != null) {
+                columns = Integer.parseInt(columnPref.toString());
+            }
+            // Used to adapt the initial width of the window as in the Non-functional requirements
+            commandLine.setPrefColumnCount(columns);
+            HBox.setHgrow(commandLine, Priority.NEVER);
+            updateWidthBasedOnFont(columns);
+        } catch (NumberFormatException e) {
+            System.err.println("Valore non valido per commandline.columns, uso il default. Errore: " + e.getMessage());
+            commandLine.setPrefColumnCount(50); // Fallback
+        }
+    }
+
+    /**
+     * Measures the width required to display 'columns' characters
+     * based on the current font of the TextField, using a Text node for measurement.
+     */
+    private void updateWidthBasedOnFont(int columns) {
+        Font font = commandLine.getFont();
+        if (font == null) {
+            // Fallback: set prefColumnCount and return
+            commandLine.setPrefColumnCount(columns);
+            return;
+        }
+
+        // Build a sample string. For proportional fonts, use a mixed set of characters
+        String sample = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        // Generate a string of the desired length for a more accurate measurement
+        String sampleForN = buildSampleForColumns(sample, columns);
+
+        Text textMeasure = new Text(sampleForN);
+        textMeasure.setFont(font);
+        // Use VISUAL bounds type to include graphical aspects of glyphs
+        textMeasure.setBoundsType(TextBoundsType.VISUAL);
+
+        // If the TextField's scene is available, we can reuse applyCss from the current scene
+        if (commandLine.getScene() != null) {
+            // Apply CSS to get accurate measurements relative to the font/fallback
+            textMeasure.applyCss();
+        } else {
+            // Create a temporary scene to allow Text to correctly compute its layout
+            new Scene(new Group(textMeasure));
+            textMeasure.applyCss();
+        }
+
+        double totalWidth = getTotalWidth(textMeasure);
+
+        // Set widths to lock the TextField inside the HBox
+        commandLine.setPrefWidth(totalWidth);
+        commandLine.setMinWidth(totalWidth);
+        commandLine.setMaxWidth(totalWidth);
+    }
+
+    private double getTotalWidth(Text textMeasure) {
+        double textWidth = textMeasure.getLayoutBounds().getWidth();
+
+        // Get the real internal padding if available
+        double padding = 0;
+        Insets insets = commandLine.getInsets();
+        if (insets != null) {
+            padding = insets.getLeft() + insets.getRight();
+        } else {
+            // Empirical fallback (depends on your CSS)
+            padding = 10;
+        }
+
+        // Consider the caret and border, a small empirical value
+        double extra = 6; // Adjust based on your theme
+
+        return textWidth + padding + extra;
+    }
+
+    // Builds a string of length 'columns' by repeating the 'sample' string
+    private String buildSampleForColumns(String sample, int columns) {
+        if (columns <= 0) return "";
+        StringBuilder sb = new StringBuilder(columns);
+        while (sb.length() < columns) {
+            int remain = columns - sb.length();
+            if (remain >= sample.length()) {
+                sb.append(sample);
+            } else {
+                sb.append(sample, 0, remain);
+            }
+        }
+        return sb.toString();
     }
 
     @Override

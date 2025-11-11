@@ -2,6 +2,7 @@ package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.backend.application.PreferencesController;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 
 import java.io.IOException;
 import java.net.URL;
@@ -24,7 +25,7 @@ public class FxmlViewLoader {
         return myself;
     }
 
-    public void load(Object controller, String fxmlPath) {
+    public Parent load(Object controller, String fxmlPath) {
         try {
             URL fxmlUrl = controller.getClass().getResource(fxmlPath);
             if (fxmlUrl == null) {
@@ -33,11 +34,13 @@ public class FxmlViewLoader {
 
             FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
 
+            // Set locale and resource bundle
             Locale currentLocale = Locale.forLanguageTag(preferencesController.getPreference("language-tag").toString());
             ResourceBundle bundle = ResourceBundle.getBundle("i18n.labels", currentLocale);
             fxmlLoader.setResources(bundle);
             fxmlLoader.setController(controller);
-            fxmlLoader.load();
+
+            return fxmlLoader.load();
 
         } catch (IOException e) {
             throw new RuntimeException("Error loading " + fxmlPath, e);

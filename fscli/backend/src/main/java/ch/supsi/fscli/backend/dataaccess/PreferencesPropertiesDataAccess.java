@@ -16,7 +16,7 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
 
     private static final String userHomeDirectory = System.getProperty("user.home");
 
-    private static final String preferencesDirectory = ".l10ndemo";
+    private static final String preferencesDirectory = ".fscli";
 
     private static final String preferencesFile = "preferences.properties";
 
