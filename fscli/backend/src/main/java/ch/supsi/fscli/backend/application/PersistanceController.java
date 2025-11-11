@@ -1,14 +1,16 @@
 package ch.supsi.fscli.backend.application;
 
-import ch.supsi.fscli.backend.business.PreferencesModel;
+import ch.supsi.fscli.backend.business.PersistanceModel;
+import ch.supsi.fscli.backend.models.DirectoryNode;
+import java.io.IOException;
 
-public class PersistanceController implements PersistanceBusinessInterface {
+public class PersistanceController {
     private static PersistanceController myself;
 
-    private final PreferencesBusinessInterface preferencesModel;
+    private final PersistanceBusinessInterface persistanceModel;
 
     protected PersistanceController() {
-        this.preferencesModel = PreferencesModel.getInstance();
+        this.persistanceModel = PersistanceModel.getInstance();
     }
 
     public static PersistanceController getInstance() {
@@ -16,5 +18,19 @@ public class PersistanceController implements PersistanceBusinessInterface {
             myself = new PersistanceController();
         }
         return myself;
+    }
+
+    /**
+     * Chiama il modello di business per salvare il filesystem.
+     */
+    public void saveFileSystem(DirectoryNode root, String filePath) throws IOException {
+        this.persistanceModel.saveFileSystem(root, filePath);
+    }
+
+    /**
+     * Chiama il modello di business per caricare il filesystem.
+     */
+    public DirectoryNode loadFileSystem(String filePath) throws IOException {
+        return this.persistanceModel.loadFileSystem(filePath);
     }
 }
