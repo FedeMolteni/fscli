@@ -9,7 +9,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
-public class LogViewFxml implements UncontrolledFxView {
+public class LogViewFxml implements UncontrolledFxView, FeedbackView {
 
     private static LogViewFxml myself;
     private AbstractModel filesystemModel;
@@ -52,5 +52,10 @@ public class LogViewFxml implements UncontrolledFxView {
     @Override
     public void update() {
         System.out.println(this.getClass().getSimpleName() + " updated..." + System.currentTimeMillis());
+    }
+
+    @Override
+    public void appendMessage(String message) {
+        System.out.println(message);
     }
 }
