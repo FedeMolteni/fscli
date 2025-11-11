@@ -1,7 +1,9 @@
 package ch.supsi.fscli.backend.models;
 
+import ch.supsi.fscli.backend.models.FileNode;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import ch.supsi.fscli.backend.models.DirectoryNode;
 
 /**
  * Interfaccia base per un nodo del filesystem (File o Directory).
