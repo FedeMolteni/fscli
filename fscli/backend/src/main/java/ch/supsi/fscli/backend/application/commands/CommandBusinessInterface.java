@@ -5,7 +5,7 @@ import ch.supsi.fscli.backend.business.commands.ICommand;
 public interface CommandBusinessInterface {
 
     /**
-     * When a new command is developed, we want to add it to a Map so that the CommandController knows how to create a new command of that type
+     * When a new command is developed, we want to add it to a Map so that the CommandController knows how to create a new command of that type, from a specific alias
      * @param alias - the short name for the command, such as "ls", "mkdir" or "cd"
      * @param c - the class that contains the logic for the command
      * @return true when the command was successfully added
