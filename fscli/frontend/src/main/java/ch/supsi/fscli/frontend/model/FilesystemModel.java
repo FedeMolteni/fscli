@@ -1,9 +1,6 @@
 package ch.supsi.fscli.frontend.model;
 
 import ch.supsi.fscli.frontend.event.CommandParsedEvent;
-import ch.supsi.fscli.frontend.event.DataSavedEvent;
-
-import java.io.Serializable;
 
 public class FilesystemModel extends AbstractModel implements FilesystemHandler {
     protected static FilesystemModel model;
@@ -30,6 +27,7 @@ public class FilesystemModel extends AbstractModel implements FilesystemHandler 
         int oldNumberOfExecutions = this.numberOfExecutions;
         this.numberOfExecutions++;
 
+        // notify listeners the filesystem was modified
         firePropertyChange(new CommandParsedEvent(this, "numberOfExecutions", oldNumberOfExecutions, numberOfExecutions));
     }
 
