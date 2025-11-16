@@ -8,4 +8,10 @@ public interface ICommand {
      * @return the output of the command
      */
     String execute(FileSystem fs);
+
+    /**
+     * Set the arguments of the command
+     * @param args - the arguments of the command
+     */
+    void setArgs(String[] args);
 }

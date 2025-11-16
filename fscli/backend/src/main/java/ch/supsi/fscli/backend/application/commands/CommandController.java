@@ -1,12 +1,17 @@
-package ch.supsi.fscli.backend.application;
+package ch.supsi.fscli.backend.application.commands;
 
+import ch.supsi.fscli.backend.business.commands.CommandModel;
 import ch.supsi.fscli.backend.business.commands.ICommand;
 
 public final class CommandController {
 
     private static CommandController myself;
 
-    private CommandController() {}
+    private CommandBusinessInterface commandModel;
+
+    private CommandController() {
+        commandModel = CommandModel.getInstance();
+    }
 
     public static CommandController getInstance() {
         if (myself == null) {
