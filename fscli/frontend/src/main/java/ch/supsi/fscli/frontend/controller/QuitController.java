@@ -30,7 +30,7 @@ public class QuitController implements QuitInterface{
         String yesLabel = translationsController.translate("menu.quit.yes");
         String noLabel = translationsController.translate("menu.quit.no");
 
-        if (model != null && model.hasUnsavedChanges()) {
+        if (model != null && model.isChanged()) {
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle(title);
             alert.setHeaderText(header);

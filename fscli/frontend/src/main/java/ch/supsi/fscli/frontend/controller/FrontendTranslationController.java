@@ -3,7 +3,7 @@ package ch.supsi.fscli.frontend.controller;
 import ch.supsi.fscli.backend.application.TranslationsController;
 import java.util.List;
 
-public class FrontendTranslationController {
+public class FrontendTranslationController implements EventHandler {
 
     private static FrontendTranslationController instance;
 

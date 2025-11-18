@@ -6,6 +6,7 @@ import ch.supsi.fscli.frontend.controller.EventHandler;
 import ch.supsi.fscli.frontend.controller.FeedbackController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.controller.QuitController;
+import ch.supsi.fscli.frontend.event.OpenPreferencesEvent;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 import javafx.fxml.FXML;
@@ -98,14 +99,15 @@ public class MenuBarViewFxml implements ControlledFxView {
         // preferences
         preferencesMenuItem.setOnAction(event -> {
             PreferencesViewFxml preferencesDialog = new PreferencesViewFxml();
+            // feedbackController.appendLocalizedMessage("log.openedPreferences");
+            feedbackController.fireOpenPreferencesEvent();
             preferencesDialog.showDialog();
-            feedbackController.appendLocalizedMessage("log.openedPreferences");
         });
 
         // help
         helpMenuItem.setOnAction(event -> {
             //TODO Logica per aprire finestra di help
-            feedbackController.appendLocalizedMessage("log.openedHelp");
+            feedbackController.fireOpenHelpEvent();
         });
 
 

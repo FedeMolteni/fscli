@@ -1,18 +1,22 @@
 package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.backend.application.TranslationsController;
+import ch.supsi.fscli.frontend.event.AbstractEvent;
+import ch.supsi.fscli.frontend.event.OpenHelpEvent;
+import ch.supsi.fscli.frontend.event.OpenPreferencesEvent;
+import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.FilesystemModel;
 import ch.supsi.fscli.frontend.view.FeedbackView;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 
 public class FeedbackController {
 
     private static FeedbackController myself;
-    private final TranslationsController translations;
-    private final FeedbackView feedbackView;
+
+    private final AbstractModel model;
 
     private FeedbackController() {
-        translations = TranslationsController.getInstance();
-        feedbackView = LogViewFxml.getInstance();
+        this.model = FilesystemModel.getInstance();
     }
 
     public static FeedbackController getInstance() {
@@ -22,9 +26,14 @@ public class FeedbackController {
         return myself;
     }
 
-    public void appendLocalizedMessage(String key) {
-        String message = translations.translate(key);
-        feedbackView.appendMessage(message);
+    public void fireOpenPreferencesEvent() {
+        OpenPreferencesEvent event = new OpenPreferencesEvent(this, "log.openedPreferences", 0, 1);
+        model.firePropertyChange(event);
+    }
+
+    public void fireOpenHelpEvent() {
+        OpenHelpEvent event = new OpenHelpEvent(this, "log.openedHelp", 0, 1);
+        model.firePropertyChange(event);
     }
 
 }

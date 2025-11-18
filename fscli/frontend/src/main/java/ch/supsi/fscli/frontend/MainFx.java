@@ -1,7 +1,13 @@
 package ch.supsi.fscli.frontend;
 
+import ch.supsi.fscli.frontend.controller.EventHandler;
+import ch.supsi.fscli.frontend.controller.FrontendTranslationController;
 import ch.supsi.fscli.frontend.controller.QuitController;
+import ch.supsi.fscli.frontend.event.CommandParsedEvent;
+import ch.supsi.fscli.frontend.event.OpenHelpEvent;
+import ch.supsi.fscli.frontend.event.OpenPreferencesEvent;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.FilesystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 import ch.supsi.fscli.frontend.view.MenuBarViewFxml;
@@ -25,7 +31,8 @@ public class MainFx extends Application {
     private final OutputViewFxml outputView;
     private final LogViewFxml logView;
 
-    private final AbstractModel currentModel = new AbstractModel() {};
+    private final AbstractModel currentModel = FilesystemModel.getInstance();
+    private final FrontendTranslationController frontendTranslationController = FrontendTranslationController.getInstance();
 
     public MainFx() {
         this.applicationTitle = "filesystem command interpreter simulator";
@@ -43,8 +50,14 @@ public class MainFx extends Application {
         outputView.initialize(currentModel);
 
         // LOG VIEW
-        logView = LogViewFxml.getInstance();
-        logView.initialize(currentModel);
+        logView = LogViewFxml.getInstance(frontendTranslationController, currentModel);
+
+        /* observer(s) */
+
+        // log view
+        this.currentModel.addPropertyChangeListener(logView, CommandParsedEvent.class);
+        this.currentModel.addPropertyChangeListener(logView, OpenPreferencesEvent.class);
+        this.currentModel.addPropertyChangeListener(logView, OpenHelpEvent.class);
     }
 
     @Override
