@@ -1,7 +1,6 @@
 package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.backend.application.PreferencesController;
-import ch.supsi.fscli.backend.application.TranslationsController;
 
 public class FrontendPreferencesController {
 
