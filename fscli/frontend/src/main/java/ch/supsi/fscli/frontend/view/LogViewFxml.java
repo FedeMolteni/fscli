@@ -2,7 +2,6 @@ package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.frontend.controller.FontController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
-import ch.supsi.fscli.frontend.controller.FrontendPreferencesController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -10,13 +9,10 @@ import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
-public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable {
+public class LogViewFxml implements UncontrolledFxView, FeedbackView {
 
     private static LogViewFxml myself;
     private AbstractModel filesystemModel;
-    private final FrontendPreferencesController preferencesController =
-            FrontendPreferencesController.getInstance();
-
 
     @FXML
     private ScrollPane logScrollPane;
@@ -29,6 +25,7 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
     public static LogViewFxml getInstance() {
         if (myself == null) {
             myself = new LogViewFxml();
+            FxmlViewLoader.getInstance().load(myself, "/log.fxml");
         }
         return myself;
     }
@@ -37,8 +34,6 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
     public void initialize(AbstractModel model) {
         Parent root = FxmlViewLoader.getInstance().load(myself, "/log.fxml");
         FontController.applyFont(root, "log");
-
-        applyVisibleLinesFromPreferences();
 
         filesystemModel = model;
         createBehaviour();
@@ -60,12 +55,7 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
     }
 
     @Override
-    public String getVisibleLinesPreferenceKey() {
-        return "log.visible-lines";
-    }
-
-    @Override
-    public TextArea getTargetTextArea() {
-        return logArea;
+    public void appendMessage(String message) {
+        System.out.println(message);
     }
 }
