@@ -74,7 +74,7 @@ public class CommandLineViewFxml implements ControlledFxView {
         });
 
         try {
-            Object columnPref = preferencesController.getPreference("commandline.columns");
+            Object columnPref = PreferencesController.getInstance().getPreference("commandline.columns");
             int columns = 50; // Fallback value (matches the original FXML)
             if (columnPref != null) {
                 columns = Integer.parseInt(columnPref.toString());
