@@ -17,7 +17,6 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private static CommandLineViewFxml myself;
 
-    private AbstractModel filesystemModel;
     private FileSystemController fileSystemController;
     private final OutputController outputController;
 
@@ -49,7 +48,6 @@ public class CommandLineViewFxml implements ControlledFxView {
     @Override
     public void initialize(EventHandler eventHandler, AbstractModel model) {
         fileSystemController = (FileSystemController) eventHandler;
-        filesystemModel = model;
         createBehaviour();
     }
 
@@ -58,12 +56,14 @@ public class CommandLineViewFxml implements ControlledFxView {
         enter.setOnAction(event ->  {
             String out = fileSystemController.processCommand(commandLine.getText());
             outputController.showMessage(out);
+            update();
         });
 
         // enter character sent with cursor in text field
         commandLine.setOnAction(event -> {
             String out = fileSystemController.processCommand(commandLine.getText());
             outputController.showMessage(out);
+            update();
         });
     }
 
