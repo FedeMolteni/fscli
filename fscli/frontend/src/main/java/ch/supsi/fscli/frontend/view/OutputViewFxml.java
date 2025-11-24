@@ -10,8 +10,7 @@ import javafx.scene.control.TextArea;
 public class OutputViewFxml implements UncontrolledFxView {
 
     private static OutputViewFxml myself;
-    private AbstractModel filesystemModel;
-    //private final FileSystemController fileSystemController;
+    private String message;
 
     @FXML
     private ScrollPane outputScrollPane;
@@ -32,7 +31,6 @@ public class OutputViewFxml implements UncontrolledFxView {
 
     @Override
     public void initialize(AbstractModel model) {
-        filesystemModel = model;
         createBehaviour();
     }
 
@@ -46,8 +44,27 @@ public class OutputViewFxml implements UncontrolledFxView {
         return outputScrollPane;
     }
 
+    /**
+     * Show the current message, one line after the last message
+     */
     @Override
     public void update() {
+        if (message == null || message.isEmpty()) {
+            return;
+        }
+
+        outputArea.appendText('\n' + message.trim());
+
+        // Debug log
         System.out.println(this.getClass().getSimpleName() + " updated..." + System.currentTimeMillis());
     }
+
+    /**
+     * Set the output message to s
+     * @param s - the message to be set
+     */
+    public void setMessage(String s) {
+        message = s;
+    }
+
 }

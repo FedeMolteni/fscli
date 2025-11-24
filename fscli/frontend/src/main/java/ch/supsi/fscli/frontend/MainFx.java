@@ -1,5 +1,6 @@
 package ch.supsi.fscli.frontend;
 
+import ch.supsi.fscli.frontend.controller.FileSystemController;
 import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
@@ -36,7 +37,7 @@ public class MainFx extends Application {
 
         // COMMAND LINE
         commandLineView = CommandLineViewFxml.getInstance();
-        commandLineView.initialize(null, currentModel);
+        commandLineView.initialize(FileSystemController.getInstance(), currentModel);
 
         // OUTPUT VIEW
         outputView = OutputViewFxml.getInstance();

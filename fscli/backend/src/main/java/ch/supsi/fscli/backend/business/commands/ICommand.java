@@ -16,12 +16,4 @@ public interface ICommand {
      */
     void setArgs(String[] args);
 
-    /**
-     * Every command should declare itself to the appropriate CommandBusinessInterface instance via the declareNewCommand() method
-     * @param commandModel - the CommandBusinessInterface to declare itself to
-     * @return CommandBusinessInterface.declareNewCommand() output
-     */
-    default boolean declare(CommandBusinessInterface commandModel, String alias, Class<? extends ICommand> c) {
-        return commandModel.declareNewCommand(alias, c);
-    }
 }

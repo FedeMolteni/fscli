@@ -9,7 +9,6 @@ public final class HelloCommand implements ICommand {
 
     public HelloCommand() {
         commandModel = CommandModel.getInstance();
-        declare(commandModel, "hello", this.getClass());
     }
 
     @Override

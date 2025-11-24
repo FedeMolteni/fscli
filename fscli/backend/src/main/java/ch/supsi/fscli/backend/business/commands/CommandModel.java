@@ -13,6 +13,10 @@ public final class CommandModel implements CommandBusinessInterface {
 
     private CommandModel() {
         commands = new HashMap<>();
+
+        // Commands declarations here
+        commands.put("hello", HelloCommand.class);
+
     }
 
     public static CommandModel getInstance() {
@@ -24,18 +28,8 @@ public final class CommandModel implements CommandBusinessInterface {
     }
 
     @Override
-    public boolean declareNewCommand(String alias, Class<? extends ICommand> c) {
-        if (alias == null || alias.isEmpty() || c == null)
-            return false;
-
-        commands.put(alias.trim(), c);
-
-        return true;
-    }
-
-    @Override
     public ICommand createCommand(String alias, String[] args) {
-        if (alias == null || alias.isEmpty())
+        if (alias == null || alias.isEmpty() || commands.get(alias) == null)
             return null;
 
         try {
@@ -43,7 +37,7 @@ public final class CommandModel implements CommandBusinessInterface {
             cmd.setArgs(args);
             return cmd;
         } catch (InstantiationException | IllegalAccessException e) {
-            throw new RuntimeException(e);
+            return null;
         }
     }
 }

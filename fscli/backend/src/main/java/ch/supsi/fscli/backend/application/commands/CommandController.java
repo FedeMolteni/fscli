@@ -3,6 +3,8 @@ package ch.supsi.fscli.backend.application.commands;
 import ch.supsi.fscli.backend.business.commands.CommandModel;
 import ch.supsi.fscli.backend.business.commands.ICommand;
 
+import java.util.Arrays;
+
 public final class CommandController {
 
     private static CommandController myself;
@@ -29,7 +31,7 @@ public final class CommandController {
     public String processCommand(String in) {
         parse(in);
         ICommand cmd = interpret(in);
-        return /* cmd.execute(); */ "";
+        return cmd == null ? null : cmd.execute(null);
     }
 
     private String parse(String s) {
@@ -37,7 +39,12 @@ public final class CommandController {
     }
 
     private ICommand interpret(String s) /*  throws CommandNotFoundException */ {
-        return null;
+        if (s == null || s.isEmpty()) {
+            return null;
+        }
+
+        String[] in = s.split(" ");
+        return commandModel.createCommand(in[0], Arrays.copyOfRange(in, 1, in.length));
     }
 
 }

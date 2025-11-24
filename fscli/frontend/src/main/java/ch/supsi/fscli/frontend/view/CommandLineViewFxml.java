@@ -2,7 +2,9 @@ package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.backend.application.PreferencesController;
 import ch.supsi.fscli.frontend.controller.EventHandler;
+import ch.supsi.fscli.frontend.controller.FileSystemController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
+import ch.supsi.fscli.frontend.controller.OutputController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -14,10 +16,10 @@ import javafx.scene.layout.HBox;
 public class CommandLineViewFxml implements ControlledFxView {
 
     private static CommandLineViewFxml myself;
-    private AbstractModel filesystemModel;
-    //private final FileSystemController fileSystemController;
 
-    private static final PreferencesController preferencesController = PreferencesController.getInstance();
+    private AbstractModel filesystemModel;
+    private FileSystemController fileSystemController;
+    private final OutputController outputController;
 
     @FXML
     private HBox commandLinePane;
@@ -31,7 +33,9 @@ public class CommandLineViewFxml implements ControlledFxView {
     @FXML
     private Button enter;
 
-    private CommandLineViewFxml() {}
+    private CommandLineViewFxml() {
+        outputController = OutputController.getInstance();
+    }
 
     public static CommandLineViewFxml getInstance() {
         if (myself == null) {
@@ -44,17 +48,23 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     @Override
     public void initialize(EventHandler eventHandler, AbstractModel model) {
-        //fileSystemController = (FileSystemController) eventHandler;
+        fileSystemController = (FileSystemController) eventHandler;
         filesystemModel = model;
         createBehaviour();
     }
 
     private void createBehaviour() {
         // enter button
-        //enter.setOnAction(event ->  fileSystemController.processCommand());
+        enter.setOnAction(event ->  {
+            String out = fileSystemController.processCommand(commandLine.getText());
+            outputController.showMessage(out);
+        });
 
         // enter character sent with cursor in text field
-        //commandLine.setOnAction(event ->  fileSystemController.processCommand());
+        commandLine.setOnAction(event -> {
+            String out = fileSystemController.processCommand(commandLine.getText());
+            outputController.showMessage(out);
+        });
     }
 
     @Override
