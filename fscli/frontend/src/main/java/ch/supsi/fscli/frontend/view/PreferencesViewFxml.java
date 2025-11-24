@@ -89,16 +89,41 @@ public class PreferencesViewFxml {
             columnsSpinner.getValueFactory().setValue(Integer.parseInt(commandlineColumnsPref.toString()));
         }
 
+        // Log visible lines (minimo 3)
+        Object logLinesPref = frontendPreferencesController.getPreference("log.visible-lines");
+        if (logLinesPref != null) {
+            logLinesSpinner.getValueFactory().setValue(
+                    Math.max(3, Integer.parseInt(logLinesPref.toString()))
+            );
+        }
+
+        // Output visible lines (minimo 3)
+        Object outputLinesPref = frontendPreferencesController.getPreference("output.visible-lines");
+        if (outputLinesPref != null) {
+            outputLinesSpinner.getValueFactory().setValue(
+                    Math.max(3, Integer.parseInt(outputLinesPref.toString()))
+            );
+        }
+
         // Save button
         saveButton.setOnAction(e -> {
             frontendPreferencesController.setPreference("language-tag", languageComboBox.getValue());
             frontendPreferencesController.setPreference("log.font-family", logFontFamilyComboBox.getValue());
             frontendPreferencesController.setPreference("log.font-size", logFontSizeSpinner.getValue());
             frontendPreferencesController.setPreference("commandline.columns", columnsSpinner.getValue());
+
+            int logLines = Math.max(3, logLinesSpinner.getValue());
+            int outputLines = Math.max(3, outputLinesSpinner.getValue());
+
+            frontendPreferencesController.setPreference("log.visible-lines", logLines);
+            frontendPreferencesController.setPreference("output.visible-lines", outputLines);
+
             frontendPreferencesController.savePreferences();
+
             showRestartAlert();
             dialogStage.close();
         });
+
 
         // Cancel button
         cancelButton.setOnAction(e -> dialogStage.close());
