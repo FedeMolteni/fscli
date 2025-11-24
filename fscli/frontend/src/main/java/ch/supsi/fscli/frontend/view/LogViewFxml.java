@@ -10,14 +10,9 @@ import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
-public class LogViewFxml implements UncontrolledFxView, FeedbackView {
-public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable {
+public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, FeedbackView {
 
     private static LogViewFxml myself;
-    private AbstractModel filesystemModel;
-    private final FrontendPreferencesController preferencesController =
-            FrontendPreferencesController.getInstance();
-
 
     @FXML
     private ScrollPane logScrollPane;
@@ -42,7 +37,6 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
 
         applyVisibleLinesFromPreferences();
 
-        filesystemModel = model;
         createBehaviour();
     }
 
