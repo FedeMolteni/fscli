@@ -16,6 +16,7 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
             FrontendPreferencesController.getInstance();
 
     //private final FileSystemController fileSystemController;
+    private String message;
 
     @FXML
     private ScrollPane outputScrollPane;
@@ -39,6 +40,7 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
         applyVisibleLinesFromPreferences();
 
         filesystemModel = model;
+
         createBehaviour();
     }
 
@@ -52,8 +54,18 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
         return outputScrollPane;
     }
 
+    /**
+     * Show the current message, one line after the last message
+     */
     @Override
     public void update() {
+        if (message == null || message.isEmpty()) {
+            return;
+        }
+
+        outputArea.appendText('\n' + message.trim());
+
+        // Debug log
         System.out.println(this.getClass().getSimpleName() + " updated..." + System.currentTimeMillis());
     }
 
@@ -65,5 +77,13 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
     @Override
     public TextArea getTargetTextArea() {
         return outputArea;
+    }
+
+    /**
+     * Set the output message to s
+     * @param s - the message to be set
+     */
+    public void setMessage(String s) {
+        message = s;
     }
 }

@@ -1,0 +1,50 @@
+package ch.supsi.fscli.backend.application.commands;
+
+import ch.supsi.fscli.backend.business.commands.CommandModel;
+import ch.supsi.fscli.backend.business.commands.ICommand;
+
+import java.util.Arrays;
+
+public final class CommandController {
+
+    private static CommandController myself;
+
+    private CommandBusinessInterface commandModel;
+
+    private CommandController() {
+        commandModel = CommandModel.getInstance();
+    }
+
+    public static CommandController getInstance() {
+        if (myself == null) {
+            myself = new CommandController();
+        }
+
+        return myself;
+    }
+
+    /**
+     * Creates and execute the command specified in the input string
+     * @param in - the string to be interpreted as a command
+     * @return the output of the command
+     */
+    public String processCommand(String in) {
+        parse(in);
+        ICommand cmd = interpret(in);
+        return cmd == null ? null : cmd.execute(null);
+    }
+
+    private String parse(String s) {
+        return "";
+    }
+
+    private ICommand interpret(String s) /*  throws CommandNotFoundException */ {
+        if (s == null || s.isEmpty()) {
+            return null;
+        }
+
+        String[] in = s.split(" ");
+        return commandModel.createCommand(in[0], Arrays.copyOfRange(in, 1, in.length));
+    }
+
+}
