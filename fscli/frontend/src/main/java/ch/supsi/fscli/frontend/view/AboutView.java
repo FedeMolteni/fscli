@@ -1,7 +1,7 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.backend.application.TranslationsController;
 import ch.supsi.fscli.frontend.controller.InformationController;
+import ch.supsi.fscli.frontend.controller.TranslationController;
 import javafx.scene.control.Alert;
 
 import java.io.InputStream;
@@ -23,7 +23,7 @@ public class AboutView {
         String buildDate = props.getProperty("build.date", "N/A");
         String developers = props.getProperty("app.developers", "N/A");
 
-        TranslationsController translations = TranslationsController.getInstance();
+        TranslationController translations = TranslationController.getInstance();
 
         Alert about = new Alert(Alert.AlertType.INFORMATION);
         about.setTitle(translations.translate("menu.about"));

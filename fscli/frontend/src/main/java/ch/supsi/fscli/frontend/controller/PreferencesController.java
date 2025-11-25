@@ -1,20 +1,18 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.PreferencesController;
+public class PreferencesController {
 
-public class FrontendPreferencesController {
+    private static PreferencesController instance;
 
-    private static FrontendPreferencesController instance;
+    private final ch.supsi.fscli.backend.application.PreferencesController backendPreferences;
 
-    private final PreferencesController backendPreferences;
-
-    private FrontendPreferencesController() {
-        this.backendPreferences = PreferencesController.getInstance();
+    private PreferencesController() {
+        this.backendPreferences = ch.supsi.fscli.backend.application.PreferencesController.getInstance();
     }
 
-    public static FrontendPreferencesController getInstance() {
+    public static PreferencesController getInstance() {
         if (instance == null) {
-            instance = new FrontendPreferencesController();
+            instance = new PreferencesController();
         }
         return instance;
     }
@@ -34,6 +32,10 @@ public class FrontendPreferencesController {
 
     public void savePreferences() {
         backendPreferences.savePreferences();
+    }
+
+    public String getCurrentLanguage() {
+        return backendPreferences.getPreference("language-tag").toString();
     }
 
     //TODO inviare a feedbackController public void publishPreferenceSavedFeedback() {

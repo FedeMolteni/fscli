@@ -1,7 +1,6 @@
 package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
-import ch.supsi.fscli.frontend.controller.FrontendPreferencesController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -12,8 +11,6 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
 
     private static OutputViewFxml myself;
     private AbstractModel filesystemModel;
-    private final FrontendPreferencesController preferencesController =
-            FrontendPreferencesController.getInstance();
 
     //private final FileSystemController fileSystemController;
     private String message;

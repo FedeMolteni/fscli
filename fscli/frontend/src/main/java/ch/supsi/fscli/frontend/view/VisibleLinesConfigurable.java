@@ -1,6 +1,6 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.frontend.controller.FrontendPreferencesController;
+import ch.supsi.fscli.frontend.controller.PreferencesController;
 import javafx.scene.control.TextArea;
 
 public interface VisibleLinesConfigurable {
@@ -10,7 +10,7 @@ public interface VisibleLinesConfigurable {
 
     default void applyVisibleLinesFromPreferences() {
         final int MIN_LINES = 3;
-        var preferences = FrontendPreferencesController.getInstance();
+        var preferences = PreferencesController.getInstance();
 
         int visibleLines = MIN_LINES;
         Object pref = preferences.getPreference(getVisibleLinesPreferenceKey());
