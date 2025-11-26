@@ -1,38 +1,23 @@
 package ch.supsi.fscli.backend.business.filesystem;
 
 public abstract class INode {
+    private final int id;
+    private final NodeType type;
 
-    protected String name;              // node name
-    protected DirectoryNode parent;     // container directory (null only for root)
-    protected final int inodeId;        // unique ID (used for hard links)
+    // Hard link counter.
+    // When you create a file, it's 1. If you do 'ln', it becomes 2.
+    // 'rm' decrements this number. If it reaches 0, the inode is removed from the system.
+    private int linkCount;
 
-    protected INode(String name, int inodeId) {
-        this.name = name;
-        this.inodeId = inodeId;
+    protected INode(int id, NodeType type) {
+        this.id = id;
+        this.type = type;
+        this.linkCount = 1;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String newName) {
-        this.name = newName;
-    }
-
-    public DirectoryNode getParent() {
-        return parent;
-    }
-
-    protected void setParent(DirectoryNode parent) {
-        this.parent = parent;
-    }
-
-    public int getInodeId() {
-        return inodeId;
-    }
-
-    /**
-     * Indicates whether the node is a directory.
-     */
-    public abstract boolean isDirectory();
+    public int getId() { return id; }
+    public NodeType getType() { return type; }
+    public int getLinkCount() { return linkCount; }
+    public void incrementLinkCount() { this.linkCount++; }
+    public void decrementLinkCount() { this.linkCount--; }
 }
