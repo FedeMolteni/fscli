@@ -12,7 +12,7 @@ public abstract class INode {
     protected INode(int id, NodeType type) {
         this.id = id;
         this.type = type;
-        this.linkCount = 1;
+        this.linkCount = 0;
     }
 
     public int getId() { return id; }
