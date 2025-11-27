@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FileSystem {
-    private FileSystem myself;
+    private static FileSystem myself;
 
     // The "Inode Table": maps each unique ID to its corresponding INode object
     private final Map<Integer, INode> inodes;
@@ -13,7 +13,7 @@ public class FileSystem {
     private int currentDirectoryId; // Track only the ID of the current directory
     private int nextAvailableId;    // Monotonically increasing ID generator
 
-    public FileSystem getInstance() {
+    public static FileSystem getInstance() {
         if (myself == null) {
             myself = new FileSystem();
         }
