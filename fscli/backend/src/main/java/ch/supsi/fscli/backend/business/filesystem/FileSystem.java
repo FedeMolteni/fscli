@@ -39,7 +39,7 @@ public class FileSystem {
     private int generateId() {
         return nextAvailableId++;
     }
-    
+
     public INode getInode(int id) {
         return inodes.get(id);
     }
