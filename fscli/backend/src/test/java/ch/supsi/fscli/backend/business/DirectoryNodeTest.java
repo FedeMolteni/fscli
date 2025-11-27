@@ -1,70 +1,62 @@
 package ch.supsi.fscli.backend.business;
 
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
-import ch.supsi.fscli.backend.business.filesystem.FileNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DirectoryNodeTest {
-    private DirectoryNode root;
+class DirectoryNodeTest {
+
+    private DirectoryNode dir;
 
     @BeforeEach
     void setup() {
-        // Initialize a clean directory before each test
-        root = new DirectoryNode("root", 0);
+        // Creiamo una directory con ID arbitrario 0
+        dir = new DirectoryNode(0);
     }
 
     @Test
-    void testAddChildSuccess() {
-        FileNode file = new FileNode("file1.txt", 1);
-        root.addChild(file);
-
-        assertTrue(root.contains("file1.txt"));
-        assertEquals(file, root.getChild("file1.txt"));
-        // Verify that the parent reference was correctly set on the child
-        assertEquals(root, file.getParent());
+    void testInitialization() {
+        // Una directory appena creata deve contenere "."
+        assertNotNull(dir.getChildren());
+        assertTrue(dir.getChildren().containsKey("."));
+        assertEquals(0, dir.getChildId("."));
     }
 
     @Test
-    void testAddChildDuplicateThrowsException() {
-        String fileName = "test";
-        FileNode file1 = new FileNode(fileName, 1);
-        FileNode file2 = new FileNode(fileName, 2);
+    void testAddChild() {
+        // Simuliamo l'aggiunta di un file con ID 5
+        dir.addChild("testFile.txt", 5);
 
-        root.addChild(file1);
-
-        // Should throw an IllegalArgumentException if a child with the same name already exists
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
-            root.addChild(file2);
-        });
-
-        assertEquals("Name already exists in directory: " + fileName, exception.getMessage());
+        assertTrue(dir.getChildren().containsKey("testFile.txt"));
+        assertEquals(5, dir.getChildId("testFile.txt"));
     }
 
     @Test
     void testRemoveChild() {
-        FileNode file = new FileNode("toRemove", 1);
-        root.addChild(file);
+        dir.addChild("toRemove", 10);
+        assertTrue(dir.getChildren().containsKey("toRemove"));
 
-        boolean result = root.removeChild("toRemove");
+        dir.removeChild("toRemove");
 
-        assertTrue(result);
-        assertFalse(root.contains("toRemove"));
+        assertFalse(dir.getChildren().containsKey("toRemove"));
+        assertNull(dir.getChildId("toRemove"));
     }
 
     @Test
-    void testRenameChild() {
-        FileNode file = new FileNode("oldName", 1);
-        root.addChild(file);
+    void testGetChildIdReturnsNullForNonExistent() {
+        assertNull(dir.getChildId("nonEsiste"));
+    }
 
-        // Rename a child node from oldName to newName
-        root.renameChild("oldName", "newName");
+    @Test
+    void testOverwriteChild() {
+        // Se aggiungo due volte la stessa chiave, la mappa si aggiorna
+        // (Nota: la logica per impedire duplicati sta nel comando Mkdir/Touch,
+        // DirectoryNode è solo un contenitore stupido)
+        dir.addChild("file", 1);
+        dir.addChild("file", 2);
 
-        assertFalse(root.contains("oldName"));
-        assertTrue(root.contains("newName"));
-        // Ensure the node itself updated its internal name
-        assertEquals("newName", file.getName());
+        assertEquals(2, dir.getChildId("file"));
     }
 }
