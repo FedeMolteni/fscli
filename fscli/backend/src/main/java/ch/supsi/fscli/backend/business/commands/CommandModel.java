@@ -19,6 +19,7 @@ public final class CommandModel implements CommandBusinessInterface {
         commands.put("mkdir", MkdirCommand.class);
         commands.put("ls", ListCommand.class);
         commands.put("pwd", PrintWorkingDirectoryCommand.class);
+        commands.put("cd", ChangeDirectoryCommand.class);
     }
 
     public static CommandModel getInstance() {

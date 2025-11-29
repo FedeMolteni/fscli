@@ -54,6 +54,15 @@ public class FileSystem {
     }
 
     /**
+     * Sets the current working directory.
+     */
+    public void setCurrentDirectory(DirectoryNode directory) {
+        if (directory != null) {
+            this.currentDirectoryId = directory.getId();
+        }
+    }
+
+    /**
      * Creates a new directory and initializes it with "." and ".." entries.
      */
     public DirectoryNode createDirectory(DirectoryNode parent, String name) {
