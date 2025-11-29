@@ -8,6 +8,7 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
  * Creates new directories within the file system.
  */
 public class MkdirCommand implements ICommand {
+
     private String[] args;
 
     /**
@@ -19,6 +20,7 @@ public class MkdirCommand implements ICommand {
      */
     @Override
     public String execute(FileSystem fs) {
+
         // Validate that arguments are provided
         if (args == null || args.length == 0) {
             return "mkdir: missing operand";
