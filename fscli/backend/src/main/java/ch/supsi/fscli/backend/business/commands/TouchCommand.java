@@ -1,0 +1,50 @@
+package ch.supsi.fscli.backend.business.commands;
+
+import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
+import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+
+/**
+ * Implementation of the 'touch' command.
+ * Creates empty files if they do not exist.
+ */
+public class TouchCommand implements ICommand {
+
+    private String[] args;
+
+    @Override
+    public String execute(FileSystem fs) {
+        if (args == null || args.length == 0) {
+            return "touch: missing file operand";
+        }
+
+        StringBuilder out = new StringBuilder();
+
+        for (String rawPath : args) {
+            FileSystem.ResolvedPath rp = fs.resolveParentDirectory(rawPath);
+
+            if (rp == null) {
+                out.append(String.format("touch: cannot touch ‘%s’: No such file or directory\n", rawPath));
+                continue;
+            }
+
+            DirectoryNode parent = rp.getParent();
+            String fileName = rp.getName();
+
+            // If the entry already exists, touch is a no-op in this simplified filesystem
+            if (parent.getChildId(fileName) != null) {
+                continue;
+            }
+
+            fs.createFile(parent, fileName);
+        }
+
+        return out.toString();
+    }
+
+    @Override
+    public void setArgs(String[] args) {
+        if (args != null && args.length > 0) {
+            this.args = args;
+        }
+    }
+}

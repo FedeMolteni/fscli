@@ -20,6 +20,7 @@ public final class CommandModel implements CommandBusinessInterface {
         commands.put("ls", ListCommand.class);
         commands.put("pwd", PrintWorkingDirectoryCommand.class);
         commands.put("cd", ChangeDirectoryCommand.class);
+        commands.put("touch", TouchCommand.class);
     }
 
     public static CommandModel getInstance() {
