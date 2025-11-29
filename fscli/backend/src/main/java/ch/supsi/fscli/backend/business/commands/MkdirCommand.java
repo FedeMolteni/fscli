@@ -3,31 +3,61 @@ package ch.supsi.fscli.backend.business.commands;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
+/**
+ * Implementation of the 'mkdir' command.
+ * Creates new directories within the file system.
+ */
 public class MkdirCommand implements ICommand {
     private String[] args;
 
+    /**
+     * Executes the mkdir command.
+     * It processes each argument as a path to a new directory to be created.
+     *
+     * @param fs The file system instance.
+     * @return An empty string on success, or accumulated error messages if specific operations fail.
+     */
     @Override
     public String execute(FileSystem fs) {
+        // Validate that arguments are provided
         if (args == null || args.length == 0) {
-            return "Error: missing directory name";
+            return "mkdir: missing operand";
         }
 
-        DirectoryNode current = fs.getCurrentDirectory();
         StringBuilder out = new StringBuilder();
 
-        // Check if directory already exists
-        for (String dirName : args) {
-            if (current.getChildren().get(dirName) != null) {
-                out.append(String.format("mkdir: cannot create directory ‘%s’: File exists\n", dirName));
+        for (String rawPath : args) {
+            // Resolve the parent directory and the specific name for the new folder
+            FileSystem.ResolvedPath rp = fs.resolveParentDirectory(rawPath);
+
+            // If the parent path is invalid (e.g., intermediate directories don't exist), report error
+            if (rp == null) {
+                out.append(String.format("mkdir: cannot create directory ‘%s’: No such file or directory\n", rawPath));
                 continue;
             }
 
-            fs.createDirectory(current, dirName);
+            DirectoryNode parent = rp.getParent();
+            String dirName = rp.getName();
+
+            // Check if the name already exists in the parent directory
+            if (parent.getChildId(dirName) != null) {
+                out.append(String.format("mkdir: cannot create directory ‘%s’: File exists\n", rawPath));
+                continue;
+            }
+
+            // Perform the creation in the file system
+            fs.createDirectory(parent, dirName);
         }
 
         return out.toString();
     }
 
+    /**
+     * Sets the arguments for the command.
+     * Expects an array of paths where directories should be created.
+     *
+     * @param args Array of path strings.
+     */
     @Override
     public void setArgs(String[] args) {
         if (args != null && args.length > 0) {

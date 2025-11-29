@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.filesystem;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,6 +43,10 @@ public class FileSystem {
 
     public INode getInode(int id) {
         return inodes.get(id);
+    }
+
+    public DirectoryNode getRootDirectory() {
+        return (DirectoryNode) inodes.get(rootId);
     }
 
     public DirectoryNode getCurrentDirectory() {
@@ -121,5 +126,158 @@ public class FileSystem {
 
         INode target = getInode(targetInodeId);
         target.incrementLinkCount();
+    }
+
+    // Small helper class for commands that need to create a node
+    public static class ResolvedPath {
+        private final DirectoryNode parent;
+        private final String name;
+
+        public ResolvedPath(DirectoryNode parent, String name) {
+            this.parent = parent;
+            this.name = name;
+        }
+
+        public DirectoryNode getParent() {
+            return parent;
+        }
+
+        public String getName() {
+            return name;
+        }
+    }
+
+    /**
+     * Resolves a path (absolute or relative) and returns the corresponding INode.
+     * If the path is null or empty, it returns the current directory.
+     * If the path does not exist, it returns null.
+     */
+    public INode resolvePath(String path) {
+        if (path == null || path.isEmpty()) {
+            return getCurrentDirectory();
+        }
+
+        // Special case for root "/"
+        if ("/".equals(path)) {
+            return getRootDirectory();
+        }
+
+        boolean isAbsolute = path.startsWith("/");
+        DirectoryNode current = isAbsolute ? getRootDirectory() : getCurrentDirectory();
+
+        // Splits the path into segments, ignoring empty segments (for // or trailing /)
+        String[] segments = Arrays.stream(path.split("/"))
+                .filter(s -> !s.isEmpty())
+                .toArray(String[]::new);
+
+        INode currentNode = current;
+
+        for (String segment : segments) {
+            if (".".equals(segment)) {
+                // stay in the current directory
+                continue;
+            }
+
+            if ("..".equals(segment)) {
+                if (!(currentNode instanceof DirectoryNode)) {
+                    return null;
+                }
+                DirectoryNode dir = (DirectoryNode) currentNode;
+                Integer parentId = dir.getChildId("..");
+                if (parentId == null) {
+                    // if for some reason ".." is missing, we cannot go up
+                    return null;
+                }
+                currentNode = inodes.get(parentId);
+                continue;
+            }
+
+            // normal segment: search among children
+            if (!(currentNode instanceof DirectoryNode)) {
+                return null;
+            }
+            DirectoryNode dir = (DirectoryNode) currentNode;
+            Integer childId = dir.getChildId(segment);
+            if (childId == null) {
+                return null;
+            }
+            currentNode = inodes.get(childId);
+
+            // If you wanted to resolve LinkNodes as symlinks too,
+            // here you could check if currentNode is a LinkNode
+            // and perform a recursive resolution on its targetPath.
+        }
+
+        return currentNode;
+    }
+
+    /**
+     * Resolves the "parent" path for creation operations:
+     * e.g., "/a/b/c" -> parent = "/a/b", name = "c"
+     * Returns null if any intermediate directory does not exist
+     * or if the final name is "." or "..".
+     */
+    public ResolvedPath resolveParentDirectory(String fullPath) {
+        if (fullPath == null || fullPath.isEmpty()) {
+            return null;
+        }
+
+        boolean isAbsolute = fullPath.startsWith("/");
+        DirectoryNode current = isAbsolute ? getRootDirectory() : getCurrentDirectory();
+
+        // Split and filter segments
+        String[] segments = Arrays.stream(fullPath.split("/"))
+                .filter(s -> !s.isEmpty())
+                .toArray(String[]::new);
+
+        // If there are no segments, the path is "/" or something similar
+        if (segments.length == 0) {
+            // it doesn't make sense to create something with an empty name or "/"
+            return null;
+        }
+
+        // All segments except the last one determine the parent directory
+        int lastIndex = segments.length - 1;
+        for (int i = 0; i < lastIndex; i++) {
+            String segment = segments[i];
+
+            if (".".equals(segment)) {
+                continue;
+            }
+
+            if ("..".equals(segment)) {
+                Integer parentId = current.getChildId("..");
+                if (parentId == null) {
+                    return null;
+                }
+                INode parentNode = inodes.get(parentId);
+                if (!(parentNode instanceof DirectoryNode)) {
+                    return null;
+                }
+                current = (DirectoryNode) parentNode;
+                continue;
+            }
+
+            Integer childId = current.getChildId(segment);
+            if (childId == null) {
+                // an intermediate directory does not exist
+                return null;
+            }
+            INode childNode = inodes.get(childId);
+            if (!(childNode instanceof DirectoryNode)) {
+                // an intermediate segment is not a directory
+                return null;
+            }
+            current = (DirectoryNode) childNode;
+        }
+
+        String name = segments[lastIndex];
+
+        // it doesn't make sense to create nodes named "." or ".."
+        if (".".equals(name) || "..".equals(name)) {
+            return null;
+        }
+
+        return new ResolvedPath(current, name);
     }
 }
