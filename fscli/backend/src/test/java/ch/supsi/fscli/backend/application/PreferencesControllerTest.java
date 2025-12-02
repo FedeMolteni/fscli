@@ -10,6 +10,7 @@ import org.junit.jupiter.api.TestMethodOrder;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
@@ -37,9 +38,31 @@ class PreferencesControllerTest {
     private static Properties originalPropertiesBackup;
 
     @BeforeAll
-    static void setUp() throws IOException {
-        // Ottieni l'istanza del controller
-        preferencesController = PreferencesController.getInstance();
+    static void setUp() throws IOException, NoSuchFieldException, IllegalAccessException {
+        // Reset del singleton PreferencesController per garantire test isolati
+        Field controllerInstance = PreferencesController.class.getDeclaredField("myself");
+        controllerInstance.setAccessible(true);
+        controllerInstance.set(null, null);
+
+        // Reset del singleton PreferencesModel
+        try {
+            Class<?> modelClass = Class.forName("ch.supsi.fscli.backend.business.PreferencesModel");
+            Field modelInstance = modelClass.getDeclaredField("myself");
+            modelInstance.setAccessible(true);
+            modelInstance.set(null, null);
+        } catch (ClassNotFoundException e) {
+            System.err.println("Impossibile resettare PreferencesModel: " + e.getMessage());
+        }
+
+        // Reset del singleton PreferencesPropertiesDataAccess
+        try {
+            Class<?> daoClass = Class.forName("ch.supsi.fscli.backend.dataaccess.PreferencesPropertiesDataAccess");
+            Field daoInstance = daoClass.getDeclaredField("dao");
+            daoInstance.setAccessible(true);
+            daoInstance.set(null, null);
+        } catch (ClassNotFoundException e) {
+            System.err.println("Impossibile resettare PreferencesPropertiesDataAccess: " + e.getMessage());
+        }
 
         // Esegui un backup delle preferenze utente reali (se esistono)
         originalPropertiesBackup = new Properties();
@@ -53,21 +76,34 @@ class PreferencesControllerTest {
         } else {
             System.out.println("Test Setup: Nessun file di preferenze trovato. Se ne creerà uno nuovo.");
         }
+
+        // Ottieni l'istanza del controller DOPO aver resettato i singleton
+        preferencesController = PreferencesController.getInstance();
     }
 
     @AfterAll
     static void tearDown() throws IOException {
-        // 3. Ripristina le preferenze originali dell'utente
+        // Ripristina le preferenze originali dell'utente
         if (originalPropertiesBackup.isEmpty()) {
             // Non c'era un file originale, quindi cancella quello creato dal test
             System.out.println("Test Teardown: Rimozione del file di preferenze creato...");
             Files.deleteIfExists(preferencesFilePath);
-            if (Files.exists(preferencesDirPath) && Files.isDirectory(preferencesDirPath) && Files.list(preferencesDirPath).findAny().isEmpty()) {
+
+            // Rimuovi la directory se vuota
+            if (Files.exists(preferencesDirPath) &&
+                    Files.isDirectory(preferencesDirPath) &&
+                    Files.list(preferencesDirPath).findAny().isEmpty()) {
                 Files.deleteIfExists(preferencesDirPath);
             }
         } else {
             // C'era un file originale, ripristinalo
             System.out.println("Test Teardown: Ripristino delle preferenze originali...");
+
+            // Assicurati che la directory esista
+            if (!Files.exists(preferencesDirPath)) {
+                Files.createDirectories(preferencesDirPath);
+            }
+
             try (FileOutputStream out = new FileOutputStream(preferencesFilePath.toFile())) {
                 originalPropertiesBackup.store(out, "User Preferences restored by test suite");
             }
@@ -81,14 +117,11 @@ class PreferencesControllerTest {
         String testValue = "testValue123";
 
         // 1. Imposta la preferenza usando il controller
-        // Questo triggera PreferencesModel.setPreference
-        // e PreferencesPropertiesDataAccess.savePreferences
         assertDoesNotThrow(() -> preferencesController.setPreference(testKey, testValue));
 
         // 2. Recupera la preferenza usando il controller e verifica
-        // Questo testa PreferencesModel.getPreference
         Object retrievedValue = preferencesController.getPreference(testKey);
-        assertNotNull(retrievedValue);
+        assertNotNull(retrievedValue, "Il valore recuperato non dovrebbe essere null");
         assertEquals(testValue, retrievedValue.toString());
 
         // 3. Verifica la persistenza: leggi il file direttamente
@@ -96,15 +129,16 @@ class PreferencesControllerTest {
         try (FileInputStream in = new FileInputStream(preferencesFilePath.toFile())) {
             fileProperties.load(in);
         } catch (IOException e) {
-            fail("Impossibile leggere il file preferences per la verifica del set and get: " + e.getMessage());
+            fail("Impossibile leggere il file preferences per la verifica: " + e.getMessage());
         }
-        assertEquals(testValue, fileProperties.getProperty(testKey));
+        assertEquals(testValue, fileProperties.getProperty(testKey),
+                "Il valore nel file dovrebbe corrispondere a quello impostato");
     }
 
     @Test
     @Order(2)
     void testUpdatePreference() {
-        String testKey = "test.preference.key"; // NOTA: è la stessa chiave del test precedente
+        String testKey = "test.preference.key";
         String updatedValue = "updatedValue456";
 
         // 1. Aggiorna il valore
@@ -112,7 +146,7 @@ class PreferencesControllerTest {
 
         // 2. Recupera e verifica il valore aggiornato
         Object retrievedValue = preferencesController.getPreference(testKey);
-        assertNotNull(retrievedValue);
+        assertNotNull(retrievedValue, "Il valore aggiornato non dovrebbe essere null");
         assertEquals(updatedValue, retrievedValue.toString());
 
         // 3. Verifica di nuovo la persistenza sul file
@@ -122,7 +156,8 @@ class PreferencesControllerTest {
         } catch (IOException e) {
             fail("Impossibile leggere il file preferences per la verifica dell'update: " + e.getMessage());
         }
-        assertEquals(updatedValue, fileProperties.getProperty(testKey));
+        assertEquals(updatedValue, fileProperties.getProperty(testKey),
+                "Il valore aggiornato nel file dovrebbe corrispondere");
     }
 
     @Test
@@ -136,5 +171,13 @@ class PreferencesControllerTest {
         // Test getPreference con input nulli o vuoti (dovrebbe restituire null)
         assertNull(preferencesController.getPreference(null));
         assertNull(preferencesController.getPreference(""));
+    }
+
+    @Test
+    @Order(4)
+    void testDefaultPreferencesLoading() {
+        // Verifica che le preferenze di default vengano caricate
+        Object languageTag = preferencesController.getPreference("language-tag");
+        assertNotNull(languageTag, "La preferenza 'language-tag' dovrebbe esistere (da default)");
     }
 }
