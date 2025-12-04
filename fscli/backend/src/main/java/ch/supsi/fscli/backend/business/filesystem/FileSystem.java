@@ -289,4 +289,52 @@ public class FileSystem {
 
         return new ResolvedPath(current, name);
     }
+
+    /**
+     * Resets the filesystem to its initial empty state.
+     * This is useful for testing and when loading a filesystem from persistence.
+     * Clears all inodes and reinitializes with an empty root directory.
+     */
+    public void reset() {
+        this.inodes.clear();
+        this.nextAvailableId = 0;
+
+        // Reinitialize Root Directory
+        this.rootId = generateId();
+        DirectoryNode root = new DirectoryNode(rootId);
+        inodes.put(rootId, root);
+
+        // Root directory references itself for "." and ".."
+        root.addChild("..", rootId);
+
+        this.currentDirectoryId = rootId;
+    }
+
+    /**
+     * Returns the next available ID counter. Used by the mapper during loading.
+     */
+    public int getNextAvailableId() {
+        return nextAvailableId;
+    }
+
+    /**
+     * Sets the next available ID counter. Used by the mapper during loading.
+     */
+    public void setNextAvailableId(int nextAvailableId) {
+        this.nextAvailableId = nextAvailableId;
+    }
+
+    /**
+     * Returns the root ID.
+     */
+    public int getRootId() {
+        return rootId;
+    }
+
+    /**
+     * Directly adds an inode to the table. Used by the mapper during loading.
+     */
+    public void addInode(int id, INode node) {
+        inodes.put(id, node);
+    }
 }
