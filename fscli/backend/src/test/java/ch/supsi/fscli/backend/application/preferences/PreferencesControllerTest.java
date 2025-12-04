@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.application.preferences;
 
+import ch.supsi.fscli.backend.business.preferences.PreferencesConstants;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Test di integrazione per il PreferencesController.
  * Testa l'intero stack: Controller -> Model -> DataAccess (File I/O).
  * ATTENZIONE: Questo test modifica/crea file nella home directory dell'utente:
- * [user.home]/.l10ndemo/preferences.properties
+ * [user.home]/.fscli/preferences.properties
  * Utilizza @BeforeAll e @AfterAll per il backup e il ripristino.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -29,9 +30,9 @@ class PreferencesControllerTest {
 
     private static PreferencesController preferencesController;
 
-    // Percorsi basati su PreferencesPropertiesDataAccess
-    private static final String PREFERENCES_DIR = System.getProperty("user.home") + "/.l10ndemo";
-    private static final String PREFERENCES_FILE = PREFERENCES_DIR + "/preferences.properties";
+    // Usa le costanti condivise per garantire consistenza con il DataAccess
+    private static final String PREFERENCES_DIR = PreferencesConstants.getPreferencesDirectoryPath();
+    private static final String PREFERENCES_FILE = PreferencesConstants.getPreferencesFilePath();
     private static final Path preferencesFilePath = Path.of(PREFERENCES_FILE);
     private static final Path preferencesDirPath = Path.of(PREFERENCES_DIR);
 
@@ -46,7 +47,7 @@ class PreferencesControllerTest {
 
         // Reset del singleton PreferencesModel
         try {
-            Class<?> modelClass = Class.forName("ch.supsi.fscli.backend.business.PreferencesModel");
+            Class<?> modelClass = Class.forName("ch.supsi.fscli.backend.business.preferences.PreferencesModel");
             Field modelInstance = modelClass.getDeclaredField("myself");
             modelInstance.setAccessible(true);
             modelInstance.set(null, null);
@@ -56,7 +57,7 @@ class PreferencesControllerTest {
 
         // Reset del singleton PreferencesPropertiesDataAccess
         try {
-            Class<?> daoClass = Class.forName("ch.supsi.fscli.backend.dataaccess.PreferencesPropertiesDataAccess");
+            Class<?> daoClass = Class.forName("ch.supsi.fscli.backend.dataaccess.preferences.PreferencesPropertiesDataAccess");
             Field daoInstance = daoClass.getDeclaredField("dao");
             daoInstance.setAccessible(true);
             daoInstance.set(null, null);
