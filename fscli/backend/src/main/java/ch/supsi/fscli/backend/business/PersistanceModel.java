@@ -1,17 +1,19 @@
 package ch.supsi.fscli.backend.business;
 
 import ch.supsi.fscli.backend.application.PersistanceBusinessInterface;
+import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.dataaccess.PersistanceDataAccess;
-import ch.supsi.fscli.backend.models.DirectoryNode;
 import java.io.IOException;
 
 public class PersistanceModel implements PersistanceBusinessInterface {
 
     private static PersistanceModel myself;
     private final PersistanceDataAccessInterface persistanceDao;
+    private final FileSystemMapper mapper;
 
     protected PersistanceModel() {
         this.persistanceDao = PersistanceDataAccess.getInstance();
+        this.mapper = new FileSystemMapper();
     }
 
     public static PersistanceModel getInstance() {
@@ -22,14 +24,26 @@ public class PersistanceModel implements PersistanceBusinessInterface {
     }
 
     @Override
-    public void saveFileSystem(DirectoryNode root, String filePath) throws IOException {
-        // delega al DAO
-        persistanceDao.save(root, filePath);
+    public void saveFileSystem(String filePath) throws IOException {
+        // Get the business filesystem
+        FileSystem fs = FileSystem.getInstance();
+
+        // Convert business -> FileSystemState using mapper
+        FileSystemState state = mapper.toState(fs);
+
+        // Delegate to DAO for JSON serialization
+        persistanceDao.save(state, filePath);
     }
 
     @Override
-    public DirectoryNode loadFileSystem(String filePath) throws IOException {
-        // delega al DAO
-        return persistanceDao.load(filePath);
+    public void loadFileSystem(String filePath) throws IOException {
+        // Delegate to DAO for JSON deserialization
+        FileSystemState state = persistanceDao.load(filePath);
+
+        // Get the business filesystem
+        FileSystem fs = FileSystem.getInstance();
+
+        // Convert FileSystemState -> business using mapper (resets internally)
+        mapper.fromState(state, fs);
     }
 }
