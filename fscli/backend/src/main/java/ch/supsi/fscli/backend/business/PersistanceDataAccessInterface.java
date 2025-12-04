@@ -1,25 +1,24 @@
 package ch.supsi.fscli.backend.business;
 
-import ch.supsi.fscli.backend.models.DirectoryNode;
 import java.io.IOException;
 
 public interface PersistanceDataAccessInterface {
 
     /**
-     * Legge un file JSON dal disco e lo deserializza in un DirectoryNode.
+     * Legge un file JSON dal disco e lo deserializza in un FileSystemState.
      *
      * @param filePath Il percorso del file.
-     * @return Il DirectoryNode radice.
+     * @return Il FileSystemState deserializzato.
      * @throws IOException Se la lettura o il parsing falliscono.
      */
-    DirectoryNode load(String filePath) throws IOException;
+    FileSystemState load(String filePath) throws IOException;
 
     /**
-     * Serializza un DirectoryNode in un file JSON sul disco.
+     * Serializza un FileSystemState in un file JSON sul disco.
      *
-     * @param root Il DirectoryNode radice da salvare.
+     * @param state Il FileSystemState da salvare.
      * @param filePath Il percorso dove salvare il file.
      * @throws IOException Se la scrittura fallisce.
      */
-    void save(DirectoryNode root, String filePath) throws IOException;
+    void save(FileSystemState state, String filePath) throws IOException;
 }
