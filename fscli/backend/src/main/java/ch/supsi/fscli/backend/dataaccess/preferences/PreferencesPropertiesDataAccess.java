@@ -1,6 +1,7 @@
 package ch.supsi.fscli.backend.dataaccess.preferences;
 
 import ch.supsi.fscli.backend.business.port.PreferencesDataAccessInterface;
+import ch.supsi.fscli.backend.business.preferences.PreferencesConstants;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -12,13 +13,14 @@ import java.util.Properties;
 
 public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInterface {
 
-    private static final String defaultPreferencesPath = "/default-user-preferences.properties";
+    // Usa costanti condivise!!!!
+    private static final String defaultPreferencesPath = PreferencesConstants.DEFAULT_PREFERENCES_RESOURCE_PATH;
 
     private static final String userHomeDirectory = System.getProperty("user.home");
 
-    private static final String preferencesDirectory = ".fscli";
+    private static final String preferencesDirectory = PreferencesConstants.PREFERENCES_DIRECTORY;
 
-    private static final String preferencesFile = "preferences.properties";
+    private static final String preferencesFile = PreferencesConstants.PREFERENCES_FILENAME;
 
     public static PreferencesPropertiesDataAccess dao;
 
