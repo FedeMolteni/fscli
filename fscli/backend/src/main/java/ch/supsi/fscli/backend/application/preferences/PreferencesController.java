@@ -38,6 +38,7 @@ public class PreferencesController {
      */
     public void setPreference(String key, Object value) {
         this.preferencesModel.setPreference(key, value);
+        this.preferencesModel.savePreferences();
     }
 
     public void savePreferences() {
