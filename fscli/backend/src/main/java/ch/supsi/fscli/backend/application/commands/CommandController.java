@@ -2,6 +2,7 @@ package ch.supsi.fscli.backend.application.commands;
 
 import ch.supsi.fscli.backend.business.commands.CommandModel;
 import ch.supsi.fscli.backend.business.commands.ICommand;
+import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 import java.util.Arrays;
 
@@ -9,10 +10,13 @@ public final class CommandController {
 
     private static CommandController myself;
 
-    private CommandBusinessInterface commandModel;
+    private final FileSystem fileSystem;
+
+    private final CommandBusinessInterface commandModel;
 
     private CommandController() {
         commandModel = CommandModel.getInstance();
+        fileSystem = FileSystem.getInstance();
     }
 
     public static CommandController getInstance() {
@@ -31,7 +35,7 @@ public final class CommandController {
     public String processCommand(String in) {
         parse(in);
         ICommand cmd = interpret(in);
-        return cmd == null ? null : cmd.execute(null);
+        return cmd == null ? null : cmd.execute(fileSystem);
     }
 
     private String parse(String s) {

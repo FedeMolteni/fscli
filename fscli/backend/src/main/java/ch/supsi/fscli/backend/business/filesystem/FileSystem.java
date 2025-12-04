@@ -1,4 +1,292 @@
 package ch.supsi.fscli.backend.business.filesystem;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
 public class FileSystem {
+    private static FileSystem myself;
+
+    // The "Inode Table": maps each unique ID to its corresponding INode object
+    private final Map<Integer, INode> inodes;
+
+    private int rootId;
+    private int currentDirectoryId; // Track only the ID of the current directory
+    private int nextAvailableId;    // Monotonically increasing ID generator
+
+    public static FileSystem getInstance() {
+        if (myself == null) {
+            myself = new FileSystem();
+        }
+        return myself;
+    }
+
+    private FileSystem() {
+        this.inodes = new HashMap<>();
+        this.nextAvailableId = 0;
+
+        // Initialize Root Directory
+        this.rootId = generateId();
+        DirectoryNode root = new DirectoryNode(rootId);
+        inodes.put(rootId, root);
+
+        // In Unix-like systems, the root directory references itself for "." and ".."
+        root.addChild("..", rootId);
+
+        this.currentDirectoryId = rootId;
+    }
+
+    // Factory method to generate unique inode IDs
+    private int generateId() {
+        return nextAvailableId++;
+    }
+
+    public INode getInode(int id) {
+        return inodes.get(id);
+    }
+
+    public DirectoryNode getRootDirectory() {
+        return (DirectoryNode) inodes.get(rootId);
+    }
+
+    public DirectoryNode getCurrentDirectory() {
+        return (DirectoryNode) inodes.get(currentDirectoryId);
+    }
+
+    /**
+     * Sets the current working directory.
+     */
+    public void setCurrentDirectory(DirectoryNode directory) {
+        if (directory != null) {
+            this.currentDirectoryId = directory.getId();
+        }
+    }
+
+    /**
+     * Creates a new directory and initializes it with "." and ".." entries.
+     */
+    public DirectoryNode createDirectory(DirectoryNode parent, String name) {
+        int newId = generateId();
+        DirectoryNode newDir = new DirectoryNode(newId);
+
+        // Standard Unix initialization: ".." points to the parent directory
+        newDir.addChild("..", parent.getId());
+
+        // Register the directory in the global inode table and link it to its parent
+        inodes.put(newId, newDir);
+        linkNode(parent, name, newDir);
+
+        return newDir;
+    }
+
+    /**
+     * Creates an empty file.
+     */
+    public FileNode createFile(DirectoryNode parent, String name) {
+        int newId = generateId();
+        FileNode newFile = new FileNode(newId);
+
+        inodes.put(newId, newFile);
+        linkNode(parent, name, newFile);
+
+        return newFile;
+    }
+
+    /**
+     * Links an existing inode to a name inside a directory (hard link).
+     */
+    public void linkNode(DirectoryNode directory, String name, INode target) {
+        directory.addChild(name, target.getId());
+        target.incrementLinkCount();
+    }
+
+    /**
+     * Removes a name from a directory. If the inode’s link count reaches zero,
+     * the inode is removed from the global table (garbage collection).
+     */
+    public void unlinkNode(DirectoryNode directory, String name) {
+        Integer targetId = directory.getChildId(name);
+        if (targetId == null) return;
+
+        // 1. Remove the entry from the directory
+        directory.removeChild(name);
+
+        // 2. Decrement the target inode’s link count
+        INode target = inodes.get(targetId);
+        if (target != null) {
+            target.decrementLinkCount();
+
+            // 3. Garbage collection: remove inode if no links point to it anymore
+            // Note: for directories, ensure they are empty before deleting
+            if (target.getLinkCount() <= 0) {
+                inodes.remove(targetId);
+            }
+        }
+    }
+
+    /**
+     * Creates a hard link (similar to `ln target linkname`).
+     * Does NOT allocate a new inode — it only creates an additional name
+     * pointing to the existing inode within the current directory.
+     */
+    public void createHardLink(String linkName, int targetInodeId) {
+        DirectoryNode current = getCurrentDirectory();
+        current.addChild(linkName, targetInodeId);
+
+        INode target = getInode(targetInodeId);
+        target.incrementLinkCount();
+    }
+
+    // Small helper class for commands that need to create a node
+    public static class ResolvedPath {
+        private final DirectoryNode parent;
+        private final String name;
+
+        public ResolvedPath(DirectoryNode parent, String name) {
+            this.parent = parent;
+            this.name = name;
+        }
+
+        public DirectoryNode getParent() {
+            return parent;
+        }
+
+        public String getName() {
+            return name;
+        }
+    }
+
+    /**
+     * Resolves a path (absolute or relative) and returns the corresponding INode.
+     * If the path is null or empty, it returns the current directory.
+     * If the path does not exist, it returns null.
+     */
+    public INode resolvePath(String path) {
+        if (path == null || path.isEmpty()) {
+            return getCurrentDirectory();
+        }
+
+        // Special case for root "/"
+        if ("/".equals(path)) {
+            return getRootDirectory();
+        }
+
+        boolean isAbsolute = path.startsWith("/");
+        DirectoryNode current = isAbsolute ? getRootDirectory() : getCurrentDirectory();
+
+        // Splits the path into segments, ignoring empty segments (for // or trailing /)
+        String[] segments = Arrays.stream(path.split("/"))
+                .filter(s -> !s.isEmpty())
+                .toArray(String[]::new);
+
+        INode currentNode = current;
+
+        for (String segment : segments) {
+            if (".".equals(segment)) {
+                // stay in the current directory
+                continue;
+            }
+
+            if ("..".equals(segment)) {
+                if (!(currentNode instanceof DirectoryNode)) {
+                    return null;
+                }
+                DirectoryNode dir = (DirectoryNode) currentNode;
+                Integer parentId = dir.getChildId("..");
+                if (parentId == null) {
+                    // if for some reason ".." is missing, we cannot go up
+                    return null;
+                }
+                currentNode = inodes.get(parentId);
+                continue;
+            }
+
+            // normal segment: search among children
+            if (!(currentNode instanceof DirectoryNode)) {
+                return null;
+            }
+            DirectoryNode dir = (DirectoryNode) currentNode;
+            Integer childId = dir.getChildId(segment);
+            if (childId == null) {
+                return null;
+            }
+            currentNode = inodes.get(childId);
+
+            // If you wanted to resolve LinkNodes as symlinks too,
+            // here you could check if currentNode is a LinkNode
+            // and perform a recursive resolution on its targetPath.
+        }
+
+        return currentNode;
+    }
+
+    /**
+     * Resolves the "parent" path for creation operations:
+     * e.g., "/a/b/c" -> parent = "/a/b", name = "c"
+     * Returns null if any intermediate directory does not exist
+     * or if the final name is "." or "..".
+     */
+    public ResolvedPath resolveParentDirectory(String fullPath) {
+        if (fullPath == null || fullPath.isEmpty()) {
+            return null;
+        }
+
+        boolean isAbsolute = fullPath.startsWith("/");
+        DirectoryNode current = isAbsolute ? getRootDirectory() : getCurrentDirectory();
+
+        // Split and filter segments
+        String[] segments = Arrays.stream(fullPath.split("/"))
+                .filter(s -> !s.isEmpty())
+                .toArray(String[]::new);
+
+        // If there are no segments, the path is "/" or something similar
+        if (segments.length == 0) {
+            // it doesn't make sense to create something with an empty name or "/"
+            return null;
+        }
+
+        // All segments except the last one determine the parent directory
+        int lastIndex = segments.length - 1;
+        for (int i = 0; i < lastIndex; i++) {
+            String segment = segments[i];
+
+            if (".".equals(segment)) {
+                continue;
+            }
+
+            if ("..".equals(segment)) {
+                Integer parentId = current.getChildId("..");
+                if (parentId == null) {
+                    return null;
+                }
+                INode parentNode = inodes.get(parentId);
+                if (!(parentNode instanceof DirectoryNode)) {
+                    return null;
+                }
+                current = (DirectoryNode) parentNode;
+                continue;
+            }
+
+            Integer childId = current.getChildId(segment);
+            if (childId == null) {
+                // an intermediate directory does not exist
+                return null;
+            }
+            INode childNode = inodes.get(childId);
+            if (!(childNode instanceof DirectoryNode)) {
+                // an intermediate segment is not a directory
+                return null;
+            }
+            current = (DirectoryNode) childNode;
+        }
+
+        String name = segments[lastIndex];
+
+        // it doesn't make sense to create nodes named "." or ".."
+        if (".".equals(name) || "..".equals(name)) {
+            return null;
+        }
+
+        return new ResolvedPath(current, name);
+    }
 }
