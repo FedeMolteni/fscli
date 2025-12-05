@@ -51,5 +51,11 @@ public enum EventType {
      * Evento emesso quando la finestra About viene aperta.
      * Payload: null
      */
-    ABOUT_DIALOG_OPENED
+    ABOUT_DIALOG_OPENED,
+
+    /**
+     * Evento emesso quando le preferenze vengono salvate con successo.
+     * Payload: null
+     */
+    PREFERENCES_SAVED
 }
