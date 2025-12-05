@@ -48,5 +48,13 @@ public class PreferencesController {
         Object langTag = preferencesModel.getPreference("language-tag");
         return langTag != null ? langTag.toString() : "en-US";
     }
+
+    /**
+     * Notifica che l'utente ha annullato le modifiche alle preferenze.
+     * Il model emetterà l'evento PREFERENCES_CANCELLED.
+     */
+    public void notifyPreferencesCancelled() {
+        preferencesModel.notifyCancelled();
+    }
 }
 
