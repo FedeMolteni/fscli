@@ -58,7 +58,7 @@ public class ObservableSupport {
      */
     public void notifyObservers(ObserverEvent event) {
         System.out.println("notifyObservers invoked!!!");
-        System.out.println("the registered observers are: " + observers);
+        System.out.println("the registered observers are: " + getObserverCount() + " --> " + observers);
         // Esegui su JavaFX Application Thread per evitare threading issues
         Platform.runLater(() -> {
             for (Observer observer : observers) {
