@@ -2,17 +2,17 @@ package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.FileSystemModel;
+import ch.supsi.fscli.frontend.observer.*;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
-public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigurable {
+public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, Observer {
 
     private static OutputViewFxml myself;
-    private AbstractModel filesystemModel;
 
-    //private final FileSystemController fileSystemController;
     private String message;
 
     @FXML
@@ -36,9 +36,8 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
     public void initialize(AbstractModel model) {
         applyVisibleLinesFromPreferences();
 
-        filesystemModel = model;
-
         createBehaviour();
+        registerObservers();
     }
 
     private void createBehaviour() {
@@ -49,21 +48,6 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
     @Override
     public Node getNode() {
         return outputScrollPane;
-    }
-
-    /**
-     * Show the current message, one line after the last message
-     */
-    @Override
-    public void update() {
-        if (message == null || message.isEmpty()) {
-            return;
-        }
-
-        outputArea.appendText('\n' + message.trim());
-
-        // Debug log
-        System.out.println(this.getClass().getSimpleName() + " updated..." + System.currentTimeMillis());
     }
 
     @Override
@@ -81,6 +65,42 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
      * @param s - the message to be set
      */
     public void setMessage(String s) {
+        System.out.println("OutputViewFxml.setMessage: " + s);
         message = s;
+    }
+
+    @Override
+    public void registerObservers() {
+        FileSystemModel.getInstance().addObserver(this);
+        System.out.println(getClass().getSimpleName() + " registered as observer on FileSystemModel.getInstance()");
+    }
+
+    @Override
+    public void update(Observable source, ObserverEvent event) {
+        // Reagisce agli eventi COMMAND_EXECUTED
+        if (event.getType() == EventType.COMMAND_EXECUTED) {
+            String output = (String) event.getPayload();
+            if (output != null && !output.isEmpty()) {
+                setMessage(output);
+                update();  // Chiama il metodo update sottostante!
+            }
+        } else {
+            // per adesso reagisce sono a eventi COMMAND_EXECUTEDg
+        }
+    }
+
+    /**
+     * Show the current message, one line after the last message
+     */
+    @Override
+    public void update() {
+        if (message == null || message.isEmpty()) {
+            return;
+        }
+
+        outputArea.appendText('\n' + message.trim());
+
+        // Debug log
+        System.out.println(this.getClass().getSimpleName() + " updated...");
     }
 }
