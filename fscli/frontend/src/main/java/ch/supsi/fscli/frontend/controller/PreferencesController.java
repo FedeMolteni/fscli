@@ -1,13 +1,19 @@
 package ch.supsi.fscli.frontend.controller;
 
+import ch.supsi.fscli.frontend.model.PreferencesModel;
+
+/**
+ * Controller per la gestione delle preferenze.
+ * Delega al PreferencesModel per le operazioni sulle preferenze.
+ */
 public class PreferencesController {
 
     private static PreferencesController instance;
 
-    private final ch.supsi.fscli.backend.application.preferences.PreferencesController backendPreferences;
+    private final PreferencesModel preferencesModel;
 
     private PreferencesController() {
-        this.backendPreferences = ch.supsi.fscli.backend.application.preferences.PreferencesController.getInstance();
+        this.preferencesModel = PreferencesModel.getInstance();
     }
 
     public static PreferencesController getInstance() {
@@ -18,26 +24,29 @@ public class PreferencesController {
     }
 
     public Object getPreference(String key) {
-        return backendPreferences.getPreference(key);
+        return preferencesModel.getPreference(key);
     }
 
     public String getPreferenceAsString(String key, String defaultValue) {
-        Object value = backendPreferences.getPreference(key);
+        Object value = preferencesModel.getPreference(key);
         return value != null ? value.toString() : defaultValue;
     }
 
     public void setPreference(String key, Object value) {
-        backendPreferences.setPreference(key, value);
+        preferencesModel.setPreference(key, value);
     }
 
+    /**
+     * Salva le preferenze tramite il model.
+     * Il model emetterà l'evento PREFERENCES_SAVED.
+     */
     public void savePreferences() {
-        backendPreferences.savePreferences();
+        preferencesModel.savePreferences();
     }
 
     public String getCurrentLanguage() {
-        return backendPreferences.getPreference("language-tag").toString();
+        Object langTag = preferencesModel.getPreference("language-tag");
+        return langTag != null ? langTag.toString() : "en-US";
     }
-
-    //TODO inviare a feedbackController public void publishPreferenceSavedFeedback() {
 }
 
