@@ -4,10 +4,10 @@ public class PreferencesController {
 
     private static PreferencesController instance;
 
-    private final ch.supsi.fscli.backend.application.PreferencesController backendPreferences;
+    private final ch.supsi.fscli.backend.application.preferences.PreferencesController backendPreferences;
 
     private PreferencesController() {
-        this.backendPreferences = ch.supsi.fscli.backend.application.PreferencesController.getInstance();
+        this.backendPreferences = ch.supsi.fscli.backend.application.preferences.PreferencesController.getInstance();
     }
 
     public static PreferencesController getInstance() {

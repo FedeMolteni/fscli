@@ -1,10 +1,6 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.backend.application.PreferencesController;
-import ch.supsi.fscli.frontend.controller.EventHandler;
-import ch.supsi.fscli.frontend.controller.FileSystemController;
-import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
-import ch.supsi.fscli.frontend.controller.OutputController;
+import ch.supsi.fscli.frontend.controller.*;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;

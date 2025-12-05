@@ -1,6 +1,6 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.TranslationsController;
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.frontend.view.FeedbackView;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 

@@ -1,7 +1,7 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.PreferencesController;
-import ch.supsi.fscli.backend.application.TranslationsController;
+
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;

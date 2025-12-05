@@ -1,6 +1,5 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.PreferencesController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 

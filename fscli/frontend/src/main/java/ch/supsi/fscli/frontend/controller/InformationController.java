@@ -1,7 +1,6 @@
 package ch.supsi.fscli.frontend.controller;
 
 
-import ch.supsi.fscli.backend.application.PomInformationController;
 import ch.supsi.fscli.frontend.model.InformationModel;
 
 public class InformationController {

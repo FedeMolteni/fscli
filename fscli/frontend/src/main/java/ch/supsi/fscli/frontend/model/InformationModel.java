@@ -1,6 +1,6 @@
 package ch.supsi.fscli.frontend.model;
 
-import ch.supsi.fscli.backend.application.PomInformationController;
+import ch.supsi.fscli.backend.application.pom.PomInformationController;
 
 public class InformationModel {
     private static InformationModel myself;

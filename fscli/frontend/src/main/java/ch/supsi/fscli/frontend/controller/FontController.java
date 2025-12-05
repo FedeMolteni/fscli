@@ -1,6 +1,5 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.PreferencesController;
 import javafx.scene.Node;
 
 import java.util.Locale;
