@@ -1,6 +1,9 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.frontend.controller.*;
+import ch.supsi.fscli.frontend.controller.EventHandler;
+import ch.supsi.fscli.frontend.controller.FileSystemController;
+import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
+import ch.supsi.fscli.frontend.controller.PreferencesController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -21,7 +24,6 @@ public class CommandLineViewFxml implements ControlledFxView {
     private static CommandLineViewFxml myself;
 
     private FileSystemController fileSystemController;
-    private final OutputController outputController;
 
     @FXML
     private HBox commandLinePane;
@@ -36,7 +38,7 @@ public class CommandLineViewFxml implements ControlledFxView {
     private Button enter;
 
     private CommandLineViewFxml() {
-        outputController = OutputController.getInstance();
+        // OutputController non più necessario - OutputViewFxml è ora un Observer
     }
 
     public static CommandLineViewFxml getInstance() {
@@ -57,15 +59,15 @@ public class CommandLineViewFxml implements ControlledFxView {
     private void createBehaviour() {
         // enter button
         enter.setOnAction(event ->  {
-            String out = fileSystemController.processCommand(commandLine.getText());
-            outputController.showMessage(out);
+            fileSystemController.processCommand(commandLine.getText());
+            // OutputViewFxml si aggiorna automaticamente tramite Observer pattern
             update();
         });
 
         // enter character sent with cursor in text field
         commandLine.setOnAction(event -> {
-            String out = fileSystemController.processCommand(commandLine.getText());
-            outputController.showMessage(out);
+            fileSystemController.processCommand(commandLine.getText());
+            // OutputViewFxml si aggiorna automaticamente tramite Observer pattern
             update();
         });
 
