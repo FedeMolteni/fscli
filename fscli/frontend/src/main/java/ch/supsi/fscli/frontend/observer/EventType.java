@@ -45,5 +45,11 @@ public enum EventType {
      * Evento emesso quando la lingua dell'applicazione cambia (futuro).
      * Payload: String (nuovo language tag)
      */
-    LANGUAGE_CHANGED
+    LANGUAGE_CHANGED,
+
+    /**
+     * Evento emesso quando la finestra About viene aperta.
+     * Payload: null
+     */
+    ABOUT_DIALOG_OPENED
 }
