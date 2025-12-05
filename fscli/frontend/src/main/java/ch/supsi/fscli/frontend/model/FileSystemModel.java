@@ -1,6 +1,7 @@
 package ch.supsi.fscli.frontend.model;
 
 import ch.supsi.fscli.backend.application.commands.CommandController;
+import ch.supsi.fscli.frontend.observer.EventType;
 
 public class FileSystemModel extends AbstractModel {
 
@@ -21,7 +22,10 @@ public class FileSystemModel extends AbstractModel {
     }
 
     /**
-     * Delegates to backend's CommandController to parse, interpret & execute command
+     * Delegates to backend's CommandController to parse, interpret & execute command.
+     * Emits COMMAND_EXECUTED event after execution.
+     * For write commands, also emits FILESYSTEM_CHANGED and sets hasUnsavedChanges flag.
+     *
      * @param s - user's input in text area
      * @return the output of the command or null if no valid expression was found
      */
@@ -30,7 +34,32 @@ public class FileSystemModel extends AbstractModel {
             return null;
         }
 
-        return commandController.processCommand(s);
+        String result = commandController.processCommand(s);
+
+        // Notifica observers dell'esecuzione del comando
+        notifyEvent(EventType.COMMAND_EXECUTED, result);
+
+        // Se il comando modifica lo stato, notifica filesystem changed
+        if (!isReadOnlyCommand(s)) {
+            setHasUnsavedChanges(true);
+            notifyEvent(EventType.FILESYSTEM_CHANGED, s);
+        }
+
+        System.out.println("(Frontend) FilesystemModel processCommand result: " + result);
+
+        return result;
+    }
+
+    /**
+     * Determina se un comando è read-only (non modifica il filesystem).
+     *
+     * @param command - il comando da verificare
+     * @return true se il comando è read-only, false altrimenti
+     */
+    private boolean isReadOnlyCommand(String command) {
+        String cmd = command.trim().toLowerCase();
+        return cmd.startsWith("ls") || cmd.startsWith("pwd") ||
+               cmd.startsWith("cat") || cmd.startsWith("find");
     }
 
 }
