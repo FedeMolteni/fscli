@@ -5,6 +5,7 @@ import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.controller.TranslationController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.model.InformationModel;
+import ch.supsi.fscli.frontend.model.PreferencesModel;
 import ch.supsi.fscli.frontend.observer.*;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -73,15 +74,24 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
         // Registra come observer di InformationModel per eventi About
         InformationModel.getInstance().addObserver(this);
         System.out.println(getClass().getSimpleName() + " registered as observer on InformationModel.getInstance()");
+
+        // Registra come observer di PreferencesModel per eventi Preferences
+        PreferencesModel.getInstance().addObserver(this);
+        System.out.println(getClass().getSimpleName() + " registered as observer on PreferencesModel.getInstance()");
     }
 
     @Override
     public void update(Observable source, ObserverEvent event) {
+        TranslationController translations = TranslationController.getInstance();
+
         // Reagisce agli eventi ABOUT_DIALOG_OPENED
         if (event.getType() == EventType.ABOUT_DIALOG_OPENED) {
-            // Ottieni messaggio localizzato
-            TranslationController translations = TranslationController.getInstance();
             String message = translations.translate("log.openedAbout");
+            appendMessage(message);
+        }
+        // Reagisce agli eventi PREFERENCES_SAVED
+        else if (event.getType() == EventType.PREFERENCES_SAVED) {
+            String message = translations.translate("log.savedPreferences");
             appendMessage(message);
         }
     }
