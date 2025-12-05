@@ -91,7 +91,14 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
         }
         // Reagisce agli eventi PREFERENCES_SAVED
         else if (event.getType() == EventType.PREFERENCES_SAVED) {
-            String message = translations.translate("log.savedPreferences");
+            // Estrai il percorso del file dal payload
+            String filePath = (String) event.getPayload();
+            String message = translations.translate("log.savedPreferences") + " " + filePath;
+            appendMessage(message);
+        }
+        // Reagisce agli eventi PREFERENCES_CANCELLED
+        else if (event.getType() == EventType.PREFERENCES_CANCELLED) {
+            String message = translations.translate("log.cancelledPreferences");
             appendMessage(message);
         }
     }
