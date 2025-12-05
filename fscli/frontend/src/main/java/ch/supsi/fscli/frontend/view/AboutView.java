@@ -2,6 +2,7 @@ package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.frontend.controller.InformationController;
 import ch.supsi.fscli.frontend.controller.TranslationController;
+import ch.supsi.fscli.frontend.model.InformationModel;
 import javafx.scene.control.Alert;
 
 import java.io.InputStream;
@@ -9,7 +10,11 @@ import java.util.Properties;
 
 public class AboutView {
     private final InformationController informationController = InformationController.getInstance();
+
     public void showAboutDialog() {
+        // Notifica observers che la finestra About è stata aperta
+        InformationModel.getInstance().notifyAboutDialogOpened();
+
         Properties props = new Properties();
         try (InputStream in = AboutView.class.getResourceAsStream("/application.properties")) {
             props.load(in);
@@ -35,6 +40,8 @@ public class AboutView {
         );
 
         about.showAndWait();
+
+        System.out.println("AboutView: dialog shown and closed");
     }
 
 }
