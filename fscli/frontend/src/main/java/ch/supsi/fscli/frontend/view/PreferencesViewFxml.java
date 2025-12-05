@@ -126,7 +126,11 @@ public class PreferencesViewFxml {
 
 
         // Cancel button
-        cancelButton.setOnAction(e -> dialogStage.close());
+        cancelButton.setOnAction(e -> {
+            // Notifica che l'utente ha annullato le modifiche
+            preferencesController.notifyPreferencesCancelled();
+            dialogStage.close();
+        });
     }
 
     private void showRestartAlert() {
