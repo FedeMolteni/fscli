@@ -55,7 +55,13 @@ public enum EventType {
 
     /**
      * Evento emesso quando le preferenze vengono salvate con successo.
+     * Payload: String (percorso del file preferences.properties)
+     */
+    PREFERENCES_SAVED,
+
+    /**
+     * Evento emesso quando l'utente annulla le modifiche alle preferenze.
      * Payload: null
      */
-    PREFERENCES_SAVED
+    PREFERENCES_CANCELLED
 }
