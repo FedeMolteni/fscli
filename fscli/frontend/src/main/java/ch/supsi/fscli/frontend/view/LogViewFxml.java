@@ -2,14 +2,17 @@ package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.frontend.controller.FontController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
+import ch.supsi.fscli.frontend.controller.TranslationController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.InformationModel;
+import ch.supsi.fscli.frontend.observer.*;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
-public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, FeedbackView {
+public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, FeedbackView, Observer {
 
     private static LogViewFxml myself;
 
@@ -37,6 +40,7 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
         applyVisibleLinesFromPreferences();
 
         createBehaviour();
+        registerObservers();
     }
 
     private void createBehaviour() {
@@ -56,7 +60,30 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
 
     @Override
     public void appendMessage(String message) {
-        System.out.println(message);
+        if (message != null && !message.isEmpty()) {
+            logArea.appendText(message + '\n');
+            System.out.println("LogViewFxml.appendMessage: " + message);
+        }
+    }
+
+    // Implementazione Observer
+
+    @Override
+    public void registerObservers() {
+        // Registra come observer di InformationModel per eventi About
+        InformationModel.getInstance().addObserver(this);
+        System.out.println(getClass().getSimpleName() + " registered as observer on InformationModel.getInstance()");
+    }
+
+    @Override
+    public void update(Observable source, ObserverEvent event) {
+        // Reagisce agli eventi ABOUT_DIALOG_OPENED
+        if (event.getType() == EventType.ABOUT_DIALOG_OPENED) {
+            // Ottieni messaggio localizzato
+            TranslationController translations = TranslationController.getInstance();
+            String message = translations.translate("log.openedAbout");
+            appendMessage(message);
+        }
     }
 
     @Override
