@@ -34,12 +34,23 @@ public class PreferencesModel implements Observable {
 
     /**
      * Salva le preferenze nel backend e notifica gli observer.
+     * Include il percorso del file nel payload dell'evento.
      */
     public void savePreferences() {
         backendPreferences.savePreferences();
 
-        // Notifica observers che le preferenze sono state salvate
-        observableSupport.notifyObservers(new ObserverEvent(EventType.PREFERENCES_SAVED, null));
+        // Ottieni il percorso del file delle preferenze
+        String filePath = ch.supsi.fscli.backend.business.preferences.PreferencesConstants.getPreferencesFilePath();
+
+        // Notifica observers con il percorso come payload
+        observableSupport.notifyObservers(new ObserverEvent(EventType.PREFERENCES_SAVED, filePath));
+    }
+
+    /**
+     * Notifica gli observer che l'utente ha annullato le modifiche alle preferenze.
+     */
+    public void notifyCancelled() {
+        observableSupport.notifyObservers(new ObserverEvent(EventType.PREFERENCES_CANCELLED, null));
     }
 
     // Implementazione Observable
