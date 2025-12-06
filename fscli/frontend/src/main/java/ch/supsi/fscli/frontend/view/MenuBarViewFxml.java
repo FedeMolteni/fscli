@@ -106,9 +106,9 @@ public class MenuBarViewFxml implements ControlledFxView {
 
         // preferences
         preferencesMenuItem.setOnAction(event -> {
+            feedbackController.appendLocalizedMessage("log.openedPreferences");
             PreferencesViewFxml preferencesDialog = new PreferencesViewFxml();
             preferencesDialog.showDialog();
-            feedbackController.appendLocalizedMessage("log.openedPreferences");
         });
 
         // help
