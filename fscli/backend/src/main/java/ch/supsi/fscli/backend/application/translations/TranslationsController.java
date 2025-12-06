@@ -15,11 +15,14 @@ public class TranslationsController {
     private final PreferencesBusinessInterface preferencesModel;
 
     protected TranslationsController() {
+        System.out.println("[DEBUG] Creating TranslationsController singleton");
         this.preferencesModel = PreferencesModel.getInstance();
         this.translationsModel = TranslationsModel.getInstance();
 
         String currentLanguage = preferencesModel.getCurrentLanguage();
+        System.out.println("[DEBUG] Current language from preferences: " + currentLanguage);
         this.translationsModel.changeLanguage(currentLanguage);
+        System.out.println("[DEBUG] TranslationsController initialized");
     }
 
     public static TranslationsController getInstance() {

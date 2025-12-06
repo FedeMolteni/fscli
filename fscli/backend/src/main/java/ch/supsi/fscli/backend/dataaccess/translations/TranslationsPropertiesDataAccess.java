@@ -10,7 +10,7 @@ import static java.util.ResourceBundle.Control.FORMAT_DEFAULT;
 
 public class TranslationsPropertiesDataAccess implements TranslationsDataAccessInterface {
 
-    private static final String translationsResourceBundlePath = "i18n.labels";
+    private static final String translationsResourceBundlePath = "i18n.backend-labels";
 
     private static final String supportedLanguagesPath = "/supported-languages.properties";
 
@@ -59,6 +59,12 @@ public class TranslationsPropertiesDataAccess implements TranslationsDataAccessI
     public Properties getTranslations(Locale locale) {
         final Properties translations = new Properties();
         ResourceBundle bundle;
+
+        System.out.println("[DEBUG] Loading translations for locale: " + locale.toLanguageTag());
+        System.out.println("[DEBUG] Locale details - language: '" + locale.getLanguage() + "', country: '" + locale.getCountry() + "', variant: '" + locale.getVariant() + "'");
+        System.out.println("[DEBUG] ResourceBundle will look for files: labels_" + locale.getLanguage() + "_" + locale.getCountry() + ".properties");
+        System.out.println("[DEBUG] Trying to load from classpath: " + translationsResourceBundlePath);
+
         try {
             bundle = ResourceBundle.getBundle(
                     translationsResourceBundlePath,
@@ -66,8 +72,18 @@ public class TranslationsPropertiesDataAccess implements TranslationsDataAccessI
                     ResourceBundle.Control.getNoFallbackControl(FORMAT_DEFAULT)
             );
 
+            System.out.println("[DEBUG] Successfully loaded translations for: " + locale.toLanguageTag());
+            System.out.println("[DEBUG] Actual bundle locale loaded: " + bundle.getLocale().toString());
+            System.out.println("[DEBUG] Bundle base name: " + bundle.getBaseBundleName());
+
+            // Test: print a specific key to verify which file was loaded
+            if (bundle.containsKey("command.ls.error.cannotAccess")) {
+                System.out.println("[DEBUG] Sample translation - command.ls.error.cannotAccess = " + bundle.getString("command.ls.error.cannotAccess"));
+            }
+
         } catch (MissingResourceException mrex) {
             System.err.println("unsupported language tag..." + locale.toLanguageTag());
+            System.err.println("Error details: " + mrex.getMessage());
 
             List<String> supportedLanguageTags = this.getSupportedLanguageTags();
             String fallbackLanguageTag = supportedLanguageTags.get(0);

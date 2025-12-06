@@ -1,10 +1,16 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 public final class ClearCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public ClearCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     @Override
     public String execute(FileSystem fs) {
@@ -22,6 +28,6 @@ public final class ClearCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "clear - clear the output area";
+        return translationsController.translate("command.clear.synopsis");
     }
 }

@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
@@ -10,6 +11,11 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 public final class MakeDirectoryCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public MakeDirectoryCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     /**
      * Executes the mkdir command.
@@ -34,7 +40,8 @@ public final class MakeDirectoryCommand implements ICommand {
 
             // If the parent path is invalid (e.g., intermediate directories don't exist), report error
             if (rp == null) {
-                out.append(String.format("mkdir: cannot create directory ‘%s’: No such file or directory\n", rawPath));
+                out.append(String.format(translationsController.translate("command.mkdir.error.noSuchFileOrDirectory"), rawPath));
+                out.append("\n");
                 continue;
             }
 
@@ -43,7 +50,8 @@ public final class MakeDirectoryCommand implements ICommand {
 
             // Check if the name already exists in the parent directory
             if (parent.getChildId(dirName) != null) {
-                out.append(String.format("mkdir: cannot create directory ‘%s’: File exists\n", rawPath));
+                out.append(String.format(translationsController.translate("command.mkdir.error.fileExists"), rawPath));
+                out.append("\n");
                 continue;
             }
 
@@ -69,6 +77,6 @@ public final class MakeDirectoryCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "mkdir <dir>... - create directories";
+        return translationsController.translate("command.mkdir.synopsis");
     }
 }

@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
@@ -13,6 +14,11 @@ import java.util.Map;
 public final class PrintWorkingDirectoryCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public PrintWorkingDirectoryCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     @Override
     public String execute(FileSystem fs) {
@@ -60,7 +66,7 @@ public final class PrintWorkingDirectoryCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "pwd - print current working directory";
+        return translationsController.translate("command.pwd.synopsis");
     }
 
     private boolean isRoot(DirectoryNode node) {

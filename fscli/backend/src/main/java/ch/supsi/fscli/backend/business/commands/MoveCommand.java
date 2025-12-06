@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
@@ -7,6 +8,11 @@ import ch.supsi.fscli.backend.business.filesystem.INode;
 public final class MoveCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public MoveCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     @Override
     public String execute(FileSystem fs) {
@@ -19,19 +25,19 @@ public final class MoveCommand implements ICommand {
 
         INode sourceNode = fs.resolvePath(sourceRaw);
         if (sourceNode == null) {
-            return String.format("mv: cannot stat '%s': No such file or directory", sourceRaw);
+            return String.format(translationsController.translate("command.mv.error.cannotStat"), sourceRaw);
         }
 
         FileSystem.ResolvedPath sourceInfo = fs.resolveParentDirectory(sourceRaw);
         if (sourceInfo == null) {
-            return String.format("mv: cannot move '%s': Invalid source", sourceRaw);
+            return String.format(translationsController.translate("command.mv.error.invalidSource"), sourceRaw);
         }
 
         DirectoryNode sourceParent = sourceInfo.getParent();
         String sourceName = sourceInfo.getName();
         Integer sourceId = sourceParent.getChildId(sourceName);
         if (sourceId == null) {
-            return String.format("mv: cannot stat '%s': No such file or directory", sourceRaw);
+            return String.format(translationsController.translate("command.mv.error.cannotStat"), sourceRaw);
         }
 
         INode destExisting = fs.resolvePath(destRaw);
@@ -44,7 +50,7 @@ public final class MoveCommand implements ICommand {
         } else {
             FileSystem.ResolvedPath destInfo = fs.resolveParentDirectory(destRaw);
             if (destInfo == null) {
-                return String.format("mv: cannot move '%s' to '%s': No such file or directory", sourceRaw, destRaw);
+                return String.format(translationsController.translate("command.mv.error.noSuchFileOrDirectory"), sourceRaw, destRaw);
             }
 
             destParent = destInfo.getParent();
@@ -56,11 +62,11 @@ public final class MoveCommand implements ICommand {
             if (existingDestId.equals(sourceId)) {
                 return "";
             }
-            return String.format("mv: cannot move '%s' to '%s': File exists", sourceRaw, destRaw);
+            return String.format(translationsController.translate("command.mv.error.fileExists"), sourceRaw, destRaw);
         }
 
         if (sourceNode instanceof DirectoryNode && isAncestor((DirectoryNode) sourceNode, destParent, fs)) {
-            return String.format("mv: cannot move '%s' to a subdirectory of itself", sourceRaw);
+            return String.format(translationsController.translate("command.mv.error.subdirectory"), sourceRaw);
         }
 
         sourceParent.removeChild(sourceName);
@@ -76,7 +82,7 @@ public final class MoveCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "mv <source> <destination> - move a file/directory to a new file/directory";
+        return translationsController.translate("command.mv.synopsis");
     }
 
     private boolean isAncestor(DirectoryNode ancestor, DirectoryNode node, FileSystem fs) {

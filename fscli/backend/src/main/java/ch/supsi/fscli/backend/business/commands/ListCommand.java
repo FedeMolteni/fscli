@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
@@ -11,6 +12,11 @@ import ch.supsi.fscli.backend.business.filesystem.INode;
 public final class ListCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public ListCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     /**
      * Executes the ls command.
@@ -39,10 +45,12 @@ public final class ListCommand implements ICommand {
                 if (!(node instanceof DirectoryNode)) {
                     // If it's null (does not exist) or not a directory (handling as error for now)
                     if (node == null) {
-                        out.append(String.format("ls: cannot access '%s': No such file or directory\n", rawPath));
+                        out.append(String.format(translationsController.translate("command.ls.error.cannotAccess"), rawPath));
+                        out.append("\n");
                     } else {
                         // Optional: Handle file listing here if needed, currently treating as error/unhandled
-                        out.append(String.format("ls: '%s': Not a directory\n", rawPath));
+                        out.append(String.format(translationsController.translate("command.ls.error.notADirectory"), rawPath));
+                        out.append("\n");
                     }
                     continue;
                 }
@@ -92,6 +100,6 @@ public final class ListCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "ls [path]... - list directory contents";
+        return translationsController.translate("command.ls.synopsis");
     }
 }

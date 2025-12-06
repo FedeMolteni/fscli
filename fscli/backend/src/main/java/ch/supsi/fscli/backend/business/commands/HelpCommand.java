@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 import java.util.Map;
@@ -7,6 +8,11 @@ import java.util.Map;
 public final class HelpCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public HelpCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     @Override
     public String execute(FileSystem fs) {
@@ -25,7 +31,7 @@ public final class HelpCommand implements ICommand {
                         ICommand cmd = clazz.newInstance();
                         out.append(cmd.getSynopsis()).append("\n");
                     } catch (InstantiationException | IllegalAccessException e) {
-                        out.append(alias).append(" - unavailable\n");
+                        out.append(alias).append(" - ").append(translationsController.translate("command.help.unavailable")).append("\n");
                     }
                 });
 
@@ -39,6 +45,6 @@ public final class HelpCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "help - show a list of the available commands, with their synopsis";
+        return translationsController.translate("command.help.synopsis");
     }
 }

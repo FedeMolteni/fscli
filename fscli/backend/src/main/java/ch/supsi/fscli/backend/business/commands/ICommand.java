@@ -1,6 +1,7 @@
 package ch.supsi.fscli.backend.business.commands;
 
 import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 public interface ICommand {
@@ -30,7 +31,8 @@ public interface ICommand {
      * @return usage line prefixed with "usage: "
      */
     default String getUsage() {
-        return "usage: " + getSynopsis();
+        TranslationsController translationsController = TranslationsController.getInstance();
+        return translationsController.translate("command.usage.prefix") + " " + getSynopsis();
     }
 
 }

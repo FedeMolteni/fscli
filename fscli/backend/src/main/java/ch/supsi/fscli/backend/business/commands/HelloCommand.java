@@ -1,6 +1,7 @@
 package ch.supsi.fscli.backend.business.commands;
 
 import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 public final class HelloCommand implements ICommand {
@@ -8,9 +9,11 @@ public final class HelloCommand implements ICommand {
     private String[] args;
 
     private final CommandBusinessInterface commandModel;
+    private final TranslationsController translationsController;
 
     public HelloCommand() {
         commandModel = CommandModel.getInstance();
+        translationsController = TranslationsController.getInstance();
     }
 
     @Override
@@ -18,7 +21,7 @@ public final class HelloCommand implements ICommand {
         if (args != null && args.length > 0) {
             return getUsage();
         }
-        return "Hello World!";
+        return translationsController.translate("command.hello.message");
     }
 
     @Override
@@ -28,7 +31,7 @@ public final class HelloCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "hello - print a greeting";
+        return translationsController.translate("command.hello.synopsis");
     }
 
 }

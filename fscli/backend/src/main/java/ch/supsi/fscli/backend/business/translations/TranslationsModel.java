@@ -47,7 +47,13 @@ public class TranslationsModel implements TranslationsBusinessInterface {
 
     @Override
     public String translate(String key) {
-        return this.translations.getProperty(key);
+        String result = this.translations.getProperty(key);
+        System.out.println("[DEBUG] translate() called - key: '" + key + "' -> value: '" + result + "'");
+        System.out.println("[DEBUG] Total translations loaded: " + this.translations.size());
+        if (result == null) {
+            System.err.println("[DEBUG] Translation NOT FOUND for key: " + key);
+        }
+        return result;
     }
 
     @Override

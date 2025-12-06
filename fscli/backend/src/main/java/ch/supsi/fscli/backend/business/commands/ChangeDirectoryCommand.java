@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
@@ -11,6 +12,11 @@ import ch.supsi.fscli.backend.business.filesystem.INode;
 public final class ChangeDirectoryCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public ChangeDirectoryCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     @Override
     public String execute(FileSystem fs) {
@@ -26,11 +32,11 @@ public final class ChangeDirectoryCommand implements ICommand {
         INode node = fs.resolvePath(rawPath);
 
         if (node == null) {
-            return String.format("cd: %s: No such file or directory", rawPath);
+            return String.format(translationsController.translate("command.cd.error.noSuchFileOrDirectory"), rawPath);
         }
 
         if (!(node instanceof DirectoryNode)) {
-            return String.format("cd: %s: Not a directory", rawPath);
+            return String.format(translationsController.translate("command.cd.error.notADirectory"), rawPath);
         }
 
         fs.setCurrentDirectory((DirectoryNode) node);
@@ -44,6 +50,6 @@ public final class ChangeDirectoryCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "cd <path> - change the current directory";
+        return translationsController.translate("command.cd.synopsis");
     }
 }

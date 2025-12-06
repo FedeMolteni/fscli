@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
@@ -10,6 +11,11 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 public final class TouchCommand implements ICommand {
 
     private String[] args;
+    private final TranslationsController translationsController;
+
+    public TouchCommand() {
+        this.translationsController = TranslationsController.getInstance();
+    }
 
     @Override
     public String execute(FileSystem fs) {
@@ -23,7 +29,8 @@ public final class TouchCommand implements ICommand {
             FileSystem.ResolvedPath rp = fs.resolveParentDirectory(rawPath);
 
             if (rp == null) {
-                out.append(String.format("touch: cannot touch ‘%s’: No such file or directory\n", rawPath));
+                out.append(String.format(translationsController.translate("command.touch.error.noSuchFileOrDirectory"), rawPath));
+                out.append("\n");
                 continue;
             }
 
@@ -50,6 +57,6 @@ public final class TouchCommand implements ICommand {
 
     @Override
     public String getSynopsis() {
-        return "touch <file>... - create empty files";
+        return translationsController.translate("command.touch.synopsis");
     }
 }
