@@ -54,6 +54,8 @@ public class CommandLineViewFxml implements ControlledFxView {
     public void initialize(EventHandler eventHandler, AbstractModel model) {
         fileSystemController = (FileSystemController) eventHandler;
         createBehaviour();
+        // Disabilita i componenti di input all'avvio
+        disableInputComponents();
     }
 
     private void createBehaviour() {
@@ -174,6 +176,24 @@ public class CommandLineViewFxml implements ControlledFxView {
         // we may add this to keep the cursor in the command line after a command has been sent
         // commandLine.requestFocus();
         System.out.println(this.getClass().getSimpleName() + " updated..." + System.currentTimeMillis());
+    }
+
+    /**
+     * Disabilita i componenti di input (TextField e Button).
+     * Chiamato all'avvio quando non c'è ancora un filesystem attivo.
+     */
+    public void disableInputComponents() {
+        commandLine.setDisable(true);
+        enter.setDisable(true);
+    }
+
+    /**
+     * Abilita i componenti di input (TextField e Button).
+     * Chiamato quando viene creato un nuovo filesystem o aperto uno esistente.
+     */
+    public void enableInputComponents() {
+        commandLine.setDisable(false);
+        enter.setDisable(false);
     }
 
 }
