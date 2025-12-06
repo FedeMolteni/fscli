@@ -27,5 +27,14 @@ public class FeedbackController {
         feedbackView.appendMessage(message);
     }
 
+    /**
+     * Aggiunge un messaggio diretto (non localizzato) alla view.
+     *
+     * @param message - il messaggio da visualizzare
+     */
+    public void appendMessage(String message) {
+        feedbackView.appendMessage(message);
+    }
+
 }
 
