@@ -103,4 +103,11 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
         // Debug log
         System.out.println(this.getClass().getSimpleName() + " updated...");
     }
+
+    /**
+     * Pulisce il contenuto dell'output area
+     */
+    public void clear() {
+        outputArea.clear();
+    }
 }

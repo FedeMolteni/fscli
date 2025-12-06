@@ -112,4 +112,11 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
     public TextArea getTargetTextArea() {
         return logArea;
     }
+
+    /**
+     * Pulisce il contenuto del log area
+     */
+    public void clear() {
+        logArea.clear();
+    }
 }
