@@ -3,6 +3,8 @@ package ch.supsi.fscli.frontend.controller;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
+import ch.supsi.fscli.frontend.view.OutputViewFxml;
+import ch.supsi.fscli.frontend.view.LogViewFxml;
 
 public class NewFileSystemController {
 
@@ -31,6 +33,10 @@ public class NewFileSystemController {
         if (model != null) {
             model.setHasUnsavedChanges(false);
         }
+
+        // Pulisce output e log dai messaggi placeholder
+        OutputViewFxml.getInstance().clear();
+        LogViewFxml.getInstance().clear();
 
         // Abilita i componenti di input
         CommandLineViewFxml commandLineView = CommandLineViewFxml.getInstance();
