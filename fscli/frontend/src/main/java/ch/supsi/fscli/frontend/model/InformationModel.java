@@ -36,6 +36,13 @@ public class InformationModel implements Observable {
         observableSupport.notifyObservers(new ObserverEvent(EventType.ABOUT_DIALOG_OPENED, null));
     }
 
+    /**
+     * Notifica gli observer che la finestra Help è stata aperta.
+     */
+    public void notifyHelpDialogOpened() {
+        observableSupport.notifyObservers(new ObserverEvent(EventType.HELP_DIALOG_OPENED, null));
+    }
+
     // Implementazione Observable
 
     @Override

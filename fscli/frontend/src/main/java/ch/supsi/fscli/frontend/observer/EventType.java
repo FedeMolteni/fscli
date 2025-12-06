@@ -54,6 +54,12 @@ public enum EventType {
     ABOUT_DIALOG_OPENED,
 
     /**
+     * Evento emesso quando la finestra Help viene aperta.
+     * Payload: null
+     */
+    HELP_DIALOG_OPENED,
+
+    /**
      * Evento emesso quando le preferenze vengono salvate con successo.
      * Payload: String (percorso del file preferences.properties)
      */

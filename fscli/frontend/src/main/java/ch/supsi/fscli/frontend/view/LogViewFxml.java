@@ -89,6 +89,11 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
             String message = translations.translate("log.openedAbout");
             appendMessage(message);
         }
+        // Reagisce agli eventi HELP_DIALOG_OPENED
+        else if (event.getType() == EventType.HELP_DIALOG_OPENED) {
+            String message = translations.translate("log.openedHelp");
+            appendMessage(message);
+        }
         // Reagisce agli eventi PREFERENCES_SAVED
         else if (event.getType() == EventType.PREFERENCES_SAVED) {
             // Estrai il percorso del file dal payload

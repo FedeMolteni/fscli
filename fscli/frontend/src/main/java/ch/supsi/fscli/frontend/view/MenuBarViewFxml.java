@@ -113,8 +113,8 @@ public class MenuBarViewFxml implements ControlledFxView {
 
         // help
         helpMenuItem.setOnAction(event -> {
-            //TODO Logica per aprire finestra di help
-            feedbackController.appendLocalizedMessage("log.openedHelp");
+            HelpView helpView = new HelpView();
+            helpView.showHelpDialog();
         });
 
 
