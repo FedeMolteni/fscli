@@ -65,12 +65,16 @@ public class OpenFileSystemController {
 
                 // Log dell'operazione
                 FeedbackController feedbackController = FeedbackController.getInstance();
-                feedbackController.appendLocalizedMessage("log.openedFileSystem", selectedFile.getName());
+                TranslationController translationController = TranslationController.getInstance();
+                String message = translationController.translate("log.openedFileSystem") + " " + selectedFile.getName();
+                feedbackController.appendMessage(message);
 
             } catch (IOException e) {
                 // Gestione errore
                 FeedbackController feedbackController = FeedbackController.getInstance();
-                feedbackController.appendLocalizedMessage("error.openFileSystem", e.getMessage());
+                TranslationController translationController = TranslationController.getInstance();
+                String errorMessage = translationController.translate("error.openFileSystem") + " " + e.getMessage();
+                feedbackController.appendMessage(errorMessage);
             }
         }
     }
