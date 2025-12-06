@@ -3,6 +3,7 @@ package ch.supsi.fscli.frontend;
 import ch.supsi.fscli.frontend.controller.FileSystemController;
 import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 import ch.supsi.fscli.frontend.view.MenuBarViewFxml;
@@ -26,7 +27,8 @@ public class MainFx extends Application {
     private final OutputViewFxml outputView;
     private final LogViewFxml logView;
 
-    private final AbstractModel currentModel = new AbstractModel() {};
+    // Usa il singleton FileSystemModel
+    private final AbstractModel currentModel = FileSystemModel.getInstance();
 
     public MainFx() {
         this.applicationTitle = "filesystem command interpreter simulator";
