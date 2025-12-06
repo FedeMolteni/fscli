@@ -27,16 +27,16 @@ class ChangeDirectoryCommandTest {
 
     @Test
     void returnsErrorWhenNoArgumentsProvided() {
-        assertEquals("cd: missing operand", command.execute(fs));
+        assertEquals("usage: cd <path> - change the current directory", command.execute(fs));
 
         command.setArgs(new String[] {});
-        assertEquals("cd: missing operand", command.execute(fs));
+        assertEquals("usage: cd <path> - change the current directory", command.execute(fs));
     }
 
     @Test
     void returnsErrorWhenTooManyArgumentsProvided() {
         command.setArgs(new String[] {"one", "two"});
-        assertEquals("cd: too many arguments", command.execute(fs));
+        assertEquals("usage: cd <path> - change the current directory", command.execute(fs));
     }
 
     @Test

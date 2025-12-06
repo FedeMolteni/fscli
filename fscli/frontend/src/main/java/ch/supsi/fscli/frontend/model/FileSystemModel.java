@@ -63,7 +63,7 @@ public class FileSystemModel extends AbstractModel {
     private boolean isReadOnlyCommand(String command) {
         String cmd = command.trim().toLowerCase();
         return cmd.startsWith("ls") || cmd.startsWith("pwd") ||
-               cmd.startsWith("cat") || cmd.startsWith("find");
+               cmd.startsWith("help") || cmd.startsWith("clear");
     }
 
     /**

@@ -2,6 +2,7 @@ package ch.supsi.fscli.backend.business.commands;
 
 import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,6 +22,9 @@ public final class CommandModel implements CommandBusinessInterface {
         commands.put("pwd", PrintWorkingDirectoryCommand.class);
         commands.put("cd", ChangeDirectoryCommand.class);
         commands.put("touch", TouchCommand.class);
+        commands.put("clear", ClearCommand.class);
+        commands.put("help", HelpCommand.class);
+        commands.put("mv", MoveCommand.class);
     }
 
     public static CommandModel getInstance() {
@@ -43,5 +47,9 @@ public final class CommandModel implements CommandBusinessInterface {
         } catch (InstantiationException | IllegalAccessException e) {
             return null;
         }
+    }
+
+    public Map<String, Class<? extends ICommand>> getCommands() {
+        return Collections.unmodifiableMap(commands);
     }
 }

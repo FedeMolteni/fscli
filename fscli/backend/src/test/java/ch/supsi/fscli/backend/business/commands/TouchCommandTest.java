@@ -27,10 +27,10 @@ class TouchCommandTest {
 
     @Test
     void returnsErrorWhenNoArgumentsProvided() {
-        assertEquals("touch: missing file operand", command.execute(fs));
+        assertEquals("usage: touch <file>... - create empty files", command.execute(fs));
 
         command.setArgs(new String[] {});
-        assertEquals("touch: missing file operand", command.execute(fs));
+        assertEquals("usage: touch <file>... - create empty files", command.execute(fs));
     }
 
     @Test

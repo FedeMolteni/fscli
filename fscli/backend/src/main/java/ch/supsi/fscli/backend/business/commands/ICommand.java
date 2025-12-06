@@ -4,6 +4,9 @@ import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 public interface ICommand {
+
+    String CLEAR_OUTPUT_TOKEN = "__CLEAR_OUTPUT__";
+
     /**
      * Run the command's logic on the specified FileSystem instance
      * @return the output of the command

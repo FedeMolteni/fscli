@@ -25,7 +25,7 @@ public final class ListCommand implements ICommand {
 
         // Default behavior: list the current directory if no arguments are provided
         if (args == null || args.length == 0) {
-            appendChildren(fs.getCurrentDirectory(), out);
+            appendChildren(fs.getCurrentDirectory(), out, fs);
         } else {
             // Iterate over specific paths provided as arguments
             for (String rawPath : args) {
@@ -51,7 +51,7 @@ public final class ListCommand implements ICommand {
 
                 // If multiple directories are listed, it's common practice to print the directory name headers,
                 // but here we simply append the children.
-                appendChildren(dir, out);
+                appendChildren(dir, out, fs);
             }
         }
 
@@ -65,12 +65,17 @@ public final class ListCommand implements ICommand {
      * @param dir The directory to list.
      * @param sb  The StringBuilder to append results to.
      */
-    private void appendChildren(DirectoryNode dir, final StringBuilder sb) {
+    private void appendChildren(DirectoryNode dir, final StringBuilder sb, FileSystem fs) {
         dir.getChildren().keySet().stream()
                 .filter(s -> !s.equals("."))  // Exclude current directory reference
                 .filter(s -> !s.equals("..")) // Exclude parent directory reference
                 .sorted()                     // Sort filenames alphabetically
-                .forEach(filename -> sb.append(filename).append(" "));
+                .forEach(filename -> {
+                    Integer childId = dir.getChildId(filename);
+                    INode child = childId != null ? fs.getInode(childId) : null;
+                    String suffix = (child instanceof DirectoryNode) ? "/" : "";
+                    sb.append(filename).append(suffix).append(" ");
+                });
     }
 
     /**

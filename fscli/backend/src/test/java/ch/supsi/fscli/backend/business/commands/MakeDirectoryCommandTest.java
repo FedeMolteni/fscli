@@ -27,10 +27,10 @@ class MakeDirectoryCommandTest {
 
     @Test
     void executeReturnsErrorWhenNoArgumentsProvided() {
-        assertEquals("mkdir: missing operand", command.execute(fs));
+        assertEquals("usage: mkdir <dir>... - create directories", command.execute(fs));
 
         command.setArgs(new String[] {});
-        assertEquals("mkdir: missing operand", command.execute(fs));
+        assertEquals("usage: mkdir <dir>... - create directories", command.execute(fs));
     }
 
     @Test
