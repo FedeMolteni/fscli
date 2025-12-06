@@ -2,6 +2,7 @@ package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.backend.business.persistence.PersistanceModel;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -52,7 +53,12 @@ public class OpenFileSystemController {
             try {
                 // Carica il filesystem
                 PersistanceModel persistanceModel = PersistanceModel.getInstance();
-                persistanceModel.loadFileSystem(selectedFile.getAbsolutePath());
+                String filePath = selectedFile.getAbsolutePath();
+                persistanceModel.loadFileSystem(filePath);
+
+                // Imposta il percorso del file corrente
+                FileSystemModel fileSystemModel = FileSystemModel.getInstance();
+                fileSystemModel.setCurrentFilePath(filePath);
 
                 // Resetta il flag delle modifiche non salvate
                 if (model != null) {

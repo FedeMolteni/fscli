@@ -9,8 +9,12 @@ public class FileSystemModel extends AbstractModel {
 
     private final CommandController commandController;
 
+    // Percorso del file corrente del filesystem (null se nuovo filesystem non salvato)
+    private String currentFilePath;
+
     private FileSystemModel() {
         commandController = CommandController.getInstance();
+        currentFilePath = null;
     }
 
     public static FileSystemModel getInstance() {
@@ -60,6 +64,24 @@ public class FileSystemModel extends AbstractModel {
         String cmd = command.trim().toLowerCase();
         return cmd.startsWith("ls") || cmd.startsWith("pwd") ||
                cmd.startsWith("cat") || cmd.startsWith("find");
+    }
+
+    /**
+     * Restituisce il percorso del file corrente del filesystem.
+     *
+     * @return il percorso del file o null se il filesystem non è stato ancora salvato
+     */
+    public String getCurrentFilePath() {
+        return currentFilePath;
+    }
+
+    /**
+     * Imposta il percorso del file corrente del filesystem.
+     *
+     * @param currentFilePath - il percorso del file (null per resettare)
+     */
+    public void setCurrentFilePath(String currentFilePath) {
+        this.currentFilePath = currentFilePath;
     }
 
 }

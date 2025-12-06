@@ -7,6 +7,7 @@ import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.controller.QuitController;
 import ch.supsi.fscli.frontend.controller.NewFileSystemController;
 import ch.supsi.fscli.frontend.controller.OpenFileSystemController;
+import ch.supsi.fscli.frontend.controller.SaveFileSystemController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 import javafx.fxml.FXML;
@@ -89,8 +90,16 @@ public class MenuBarViewFxml implements ControlledFxView {
         });
 
         // save
-        //saveMenuItem.setOnAction(event -> this.fileSystemController.save());
-        //feedbackController.appendLocalizedMessage("    ");
+        saveMenuItem.setOnAction(event -> {
+            SaveFileSystemController saveController = SaveFileSystemController.getInstance();
+            saveController.handleSave();
+        });
+
+        // saveAs
+        saveAsMenuItem.setOnAction(event -> {
+            SaveFileSystemController saveController = SaveFileSystemController.getInstance();
+            saveController.handleSaveAs();
+        });
 
         // quit
         this.quitMenuItem.setOnAction(event -> {
