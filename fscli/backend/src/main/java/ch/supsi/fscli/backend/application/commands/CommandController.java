@@ -33,13 +33,15 @@ public final class CommandController {
      * @return the output of the command
      */
     public String processCommand(String in) {
-        parse(in);
-        ICommand cmd = interpret(in);
-        return cmd == null ? null : cmd.execute(fileSystem);
-    }
+        if (in == null || in.isEmpty()) {
+            return null;
+        }
 
-    private String parse(String s) {
-        return "";
+        ICommand cmd = interpret(in);
+        if (cmd == null) {
+            return in.split(" ")[0] + ": command not found";
+        }
+        return cmd.execute(fileSystem);
     }
 
     private ICommand interpret(String s) /*  throws CommandNotFoundException */ {
