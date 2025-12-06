@@ -5,6 +5,8 @@ import ch.supsi.fscli.frontend.controller.EventHandler;
 import ch.supsi.fscli.frontend.controller.FeedbackController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.controller.QuitController;
+import ch.supsi.fscli.frontend.controller.NewFileSystemController;
+import ch.supsi.fscli.frontend.controller.OpenFileSystemController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 import javafx.fxml.FXML;
@@ -75,8 +77,16 @@ public class MenuBarViewFxml implements ControlledFxView {
         // add here event handlers for all necessary menu items
 
         // new
-        //newMenuItem.setOnAction(event -> this.fileSystemController.new());
-        //feedbackController.appendLocalizedMessage("    ");
+        newMenuItem.setOnAction(event -> {
+            NewFileSystemController newController = NewFileSystemController.getInstance();
+            newController.handleNew(filesystemModel);
+        });
+
+        // open
+        openMenuItem.setOnAction(event -> {
+            OpenFileSystemController openController = OpenFileSystemController.getInstance();
+            openController.handleOpen(filesystemModel);
+        });
 
         // save
         //saveMenuItem.setOnAction(event -> this.fileSystemController.save());
