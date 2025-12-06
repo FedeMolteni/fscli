@@ -2,6 +2,7 @@ package ch.supsi.fscli.frontend.view;
 
 import ch.supsi.fscli.frontend.controller.PreferencesController;
 import ch.supsi.fscli.frontend.controller.TranslationController;
+import ch.supsi.fscli.frontend.controller.FeedbackController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -47,6 +48,15 @@ public class PreferencesViewFxml {
     private Stage dialogStage;
     private final PreferencesController preferencesController = PreferencesController.getInstance();
     private final TranslationController translationsController = TranslationController.getInstance();
+    private final FeedbackController feedbackController = FeedbackController.getInstance();
+
+    // Valori originali per tracciare i cambiamenti
+    private String originalLanguage;
+    private String originalFontFamily;
+    private Integer originalFontSize;
+    private Integer originalColumns;
+    private Integer originalLogLines;
+    private Integer originalOutputLines;
 
     public void showDialog() {
         FxmlViewLoader.getInstance().load(this, "/preferences.fxml");
@@ -70,53 +80,99 @@ public class PreferencesViewFxml {
         ));
         String currentLanguage = preferencesController.getPreference("language-tag").toString();
         languageComboBox.setValue(currentLanguage);
+        originalLanguage = currentLanguage;
 
         // Log Area Font Family
         logFontFamilyComboBox.setItems(FXCollections.observableArrayList(Font.getFamilies()));
         Object currentFontPref = preferencesController.getPreference("log.font-family");
         String currentFont = (currentFontPref != null) ? currentFontPref.toString() : "Arial"; // Default
         logFontFamilyComboBox.setValue(currentFont);
+        originalFontFamily = currentFont;
 
         // Log Area Font Size
         Object logFontSizePref = preferencesController.getPreference("log.font-size");
         if (logFontSizePref != null) {
-            logFontSizeSpinner.getValueFactory().setValue(Integer.parseInt(logFontSizePref.toString()));
+            originalFontSize = Integer.parseInt(logFontSizePref.toString());
+            logFontSizeSpinner.getValueFactory().setValue(originalFontSize);
         }
 
         // Columns
         Object commandlineColumnsPref = preferencesController.getPreference("commandline.columns");
         if (commandlineColumnsPref != null) {
-            columnsSpinner.getValueFactory().setValue(Integer.parseInt(commandlineColumnsPref.toString()));
+            originalColumns = Integer.parseInt(commandlineColumnsPref.toString());
+            columnsSpinner.getValueFactory().setValue(originalColumns);
         }
 
         // Log visible lines (minimo 3)
         Object logLinesPref = preferencesController.getPreference("log.visible-lines");
         if (logLinesPref != null) {
-            logLinesSpinner.getValueFactory().setValue(
-                    Math.max(3, Integer.parseInt(logLinesPref.toString()))
-            );
+            originalLogLines = Math.max(3, Integer.parseInt(logLinesPref.toString()));
+            logLinesSpinner.getValueFactory().setValue(originalLogLines);
         }
 
         // Output visible lines (minimo 3)
         Object outputLinesPref = preferencesController.getPreference("output.visible-lines");
         if (outputLinesPref != null) {
-            outputLinesSpinner.getValueFactory().setValue(
-                    Math.max(3, Integer.parseInt(outputLinesPref.toString()))
-            );
+            originalOutputLines = Math.max(3, Integer.parseInt(outputLinesPref.toString()));
+            outputLinesSpinner.getValueFactory().setValue(originalOutputLines);
         }
 
         // Save button
         saveButton.setOnAction(e -> {
-            preferencesController.setPreference("language-tag", languageComboBox.getValue());
-            preferencesController.setPreference("log.font-family", logFontFamilyComboBox.getValue());
-            preferencesController.setPreference("log.font-size", logFontSizeSpinner.getValue());
-            preferencesController.setPreference("commandline.columns", columnsSpinner.getValue());
+            // Ottieni i valori attuali dalla UI
+            String newLanguage = languageComboBox.getValue();
+            String newFontFamily = logFontFamilyComboBox.getValue();
+            Integer newFontSize = logFontSizeSpinner.getValue();
+            Integer newColumns = columnsSpinner.getValue();
+            int newLogLines = Math.max(3, logLinesSpinner.getValue());
+            int newOutputLines = Math.max(3, outputLinesSpinner.getValue());
 
-            int logLines = Math.max(3, logLinesSpinner.getValue());
-            int outputLines = Math.max(3, outputLinesSpinner.getValue());
+            // Confronta e stampa i cambiamenti
+            String preferenceChangedLabel = translationsController.translate("preference.changed");
 
-            preferencesController.setPreference("log.visible-lines", logLines);
-            preferencesController.setPreference("output.visible-lines", outputLines);
+            if (!newLanguage.equals(originalLanguage)) {
+                feedbackController.appendMessage(
+                    preferenceChangedLabel + " language-tag: " + originalLanguage + " → " + newLanguage
+                );
+            }
+
+            if (!newFontFamily.equals(originalFontFamily)) {
+                feedbackController.appendMessage(
+                    preferenceChangedLabel + " log.font-family: " + originalFontFamily + " → " + newFontFamily
+                );
+            }
+
+            if (!newFontSize.equals(originalFontSize)) {
+                feedbackController.appendMessage(
+                    preferenceChangedLabel + " log.font-size: " + originalFontSize + " → " + newFontSize
+                );
+            }
+
+            if (!newColumns.equals(originalColumns)) {
+                feedbackController.appendMessage(
+                    preferenceChangedLabel + " commandline.columns: " + originalColumns + " → " + newColumns
+                );
+            }
+
+            if (!Integer.valueOf(newLogLines).equals(originalLogLines)) {
+                feedbackController.appendMessage(
+                    preferenceChangedLabel + " log.visible-lines: " + originalLogLines + " → " + newLogLines
+                );
+            }
+
+            if (!Integer.valueOf(newOutputLines).equals(originalOutputLines)) {
+                feedbackController.appendMessage(
+                    preferenceChangedLabel + " output.visible-lines: " + originalOutputLines + " → " + newOutputLines
+                );
+            }
+
+            // Salva le nuove preferenze
+            preferencesController.setPreference("language-tag", newLanguage);
+            preferencesController.setPreference("log.font-family", newFontFamily);
+            preferencesController.setPreference("log.font-size", newFontSize);
+            preferencesController.setPreference("commandline.columns", newColumns);
+            preferencesController.setPreference("log.visible-lines", newLogLines);
+            preferencesController.setPreference("output.visible-lines", newOutputLines);
 
             preferencesController.savePreferences();
 
