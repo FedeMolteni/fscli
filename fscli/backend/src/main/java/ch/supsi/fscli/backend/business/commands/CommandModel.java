@@ -16,7 +16,7 @@ public final class CommandModel implements CommandBusinessInterface {
 
         // Commands declarations here
         commands.put("hello", HelloCommand.class);
-        commands.put("mkdir", MkdirCommand.class);
+        commands.put("mkdir", MakeDirectoryCommand.class);
         commands.put("ls", ListCommand.class);
         commands.put("pwd", PrintWorkingDirectoryCommand.class);
         commands.put("cd", ChangeDirectoryCommand.class);

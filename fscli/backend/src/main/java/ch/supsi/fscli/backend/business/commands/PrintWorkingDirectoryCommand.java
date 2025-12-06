@@ -10,7 +10,7 @@ import java.util.Map;
  * Implementation of the 'pwd' command.
  * Prints the absolute path of the current working directory.
  */
-public class PrintWorkingDirectoryCommand implements ICommand {
+public final class PrintWorkingDirectoryCommand implements ICommand {
 
     private String[] args;
 

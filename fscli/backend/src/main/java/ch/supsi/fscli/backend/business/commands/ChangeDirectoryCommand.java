@@ -8,7 +8,7 @@ import ch.supsi.fscli.backend.business.filesystem.INode;
  * Implementation of the 'cd' command.
  * Changes the current working directory.
  */
-public class ChangeDirectoryCommand implements ICommand {
+public final class ChangeDirectoryCommand implements ICommand {
 
     private String[] args;
 

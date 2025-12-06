@@ -9,10 +9,10 @@ import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class MkdirCommandTest {
+class MakeDirectoryCommandTest {
 
     private FileSystem fs;
-    private MkdirCommand command;
+    private MakeDirectoryCommand command;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -22,7 +22,7 @@ class MkdirCommandTest {
         instance.set(null, null);
 
         fs = FileSystem.getInstance();
-        command = new MkdirCommand();
+        command = new MakeDirectoryCommand();
     }
 
     @Test

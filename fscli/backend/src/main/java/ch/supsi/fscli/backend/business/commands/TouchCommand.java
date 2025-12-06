@@ -7,7 +7,7 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
  * Implementation of the 'touch' command.
  * Creates empty files if they do not exist.
  */
-public class TouchCommand implements ICommand {
+public final class TouchCommand implements ICommand {
 
     private String[] args;
 

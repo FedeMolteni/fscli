@@ -7,7 +7,7 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
  * Implementation of the 'mkdir' command.
  * Creates new directories within the file system.
  */
-public class MkdirCommand implements ICommand {
+public final class MakeDirectoryCommand implements ICommand {
 
     private String[] args;
 
