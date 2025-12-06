@@ -5,6 +5,8 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 public final class HelloCommand implements ICommand {
 
+    private String[] args;
+
     private final CommandBusinessInterface commandModel;
 
     public HelloCommand() {
@@ -13,13 +15,20 @@ public final class HelloCommand implements ICommand {
 
     @Override
     public String execute(FileSystem fs) {
+        if (args != null && args.length > 0) {
+            return getUsage();
+        }
         return "Hello World!";
     }
 
     @Override
     public void setArgs(String[] args) {
-        // No arguments needed to run this command
-        return;
+        this.args = args;
+    }
+
+    @Override
+    public String getSynopsis() {
+        return "hello - print a greeting";
     }
 
 }

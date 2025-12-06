@@ -23,7 +23,7 @@ public final class MakeDirectoryCommand implements ICommand {
 
         // Validate that arguments are provided
         if (args == null || args.length == 0) {
-            return "mkdir: missing operand";
+            return getUsage();
         }
 
         StringBuilder out = new StringBuilder();
@@ -65,5 +65,10 @@ public final class MakeDirectoryCommand implements ICommand {
         if (args != null && args.length > 0) {
             this.args = args;
         }
+    }
+
+    @Override
+    public String getSynopsis() {
+        return "mkdir <dir>... - create directories";
     }
 }

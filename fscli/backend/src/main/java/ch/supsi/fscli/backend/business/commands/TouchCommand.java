@@ -14,7 +14,7 @@ public final class TouchCommand implements ICommand {
     @Override
     public String execute(FileSystem fs) {
         if (args == null || args.length == 0) {
-            return "touch: missing file operand";
+            return getUsage();
         }
 
         StringBuilder out = new StringBuilder();
@@ -46,5 +46,10 @@ public final class TouchCommand implements ICommand {
         if (args != null && args.length > 0) {
             this.args = args;
         }
+    }
+
+    @Override
+    public String getSynopsis() {
+        return "touch <file>... - create empty files";
     }
 }

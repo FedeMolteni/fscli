@@ -15,11 +15,11 @@ public final class ChangeDirectoryCommand implements ICommand {
     @Override
     public String execute(FileSystem fs) {
         if (args == null || args.length == 0) {
-            return "cd: missing operand";
+            return getUsage();
         }
 
         if (args.length > 1) {
-            return "cd: too many arguments";
+            return getUsage();
         }
 
         String rawPath = args[0];
@@ -40,5 +40,10 @@ public final class ChangeDirectoryCommand implements ICommand {
     @Override
     public void setArgs(String[] args) {
         this.args = args;
+    }
+
+    @Override
+    public String getSynopsis() {
+        return "cd <path> - change the current directory";
     }
 }

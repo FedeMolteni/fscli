@@ -41,6 +41,7 @@ public final class CommandController {
         if (cmd == null) {
             return in.split(" ")[0] + ": command not found";
         }
+
         return cmd.execute(fileSystem);
     }
 

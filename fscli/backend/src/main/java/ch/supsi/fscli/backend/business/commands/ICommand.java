@@ -16,4 +16,18 @@ public interface ICommand {
      */
     void setArgs(String[] args);
 
+    /**
+     * Get a short description of how to use the command.
+     * @return the command synopsis
+     */
+    String getSynopsis();
+
+    /**
+     * Get a formatted usage string for the command.
+     * @return usage line prefixed with "usage: "
+     */
+    default String getUsage() {
+        return "usage: " + getSynopsis();
+    }
+
 }

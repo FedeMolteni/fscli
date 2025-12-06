@@ -16,6 +16,10 @@ public final class PrintWorkingDirectoryCommand implements ICommand {
 
     @Override
     public String execute(FileSystem fs) {
+        if (args != null && args.length > 0) {
+            return getUsage();
+        }
+
         DirectoryNode current = fs.getCurrentDirectory();
 
         // Root directory special case: it points to itself with ".."
@@ -52,6 +56,11 @@ public final class PrintWorkingDirectoryCommand implements ICommand {
     @Override
     public void setArgs(String[] args) {
         this.args = args;
+    }
+
+    @Override
+    public String getSynopsis() {
+        return "pwd - print current working directory";
     }
 
     private boolean isRoot(DirectoryNode node) {

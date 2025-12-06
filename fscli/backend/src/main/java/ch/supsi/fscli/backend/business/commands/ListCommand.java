@@ -84,4 +84,9 @@ public final class ListCommand implements ICommand {
             this.args = args;
         }
     }
+
+    @Override
+    public String getSynopsis() {
+        return "ls [path]... - list directory contents";
+    }
 }
