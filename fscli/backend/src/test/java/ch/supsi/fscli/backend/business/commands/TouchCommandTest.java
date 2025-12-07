@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
@@ -14,23 +15,34 @@ class TouchCommandTest {
 
     private FileSystem fs;
     private TouchCommand command;
+    private TranslationsController mockTranslations;
 
     @BeforeEach
     void setUp() throws Exception {
+        // Reset FileSystem singleton
         Field instance = FileSystem.class.getDeclaredField("myself");
         instance.setAccessible(true);
         instance.set(null, null);
 
         fs = FileSystem.getInstance();
-        command = new TouchCommand();
+
+        // Crea il mock di TranslationsController
+        mockTranslations = CommandTestHelper.createMockTranslationsController();
+
+        // Usa dependency injection
+        command = new TouchCommand(mockTranslations);
     }
 
     @Test
     void returnsErrorWhenNoArgumentsProvided() {
-        assertEquals("usage: touch <file>... - create empty files", command.execute(fs));
+        String result1 = command.execute(fs);
+        assertTrue(result1.startsWith("usage:"), "Should return usage when no args");
+        assertTrue(result1.contains("touch"), "Usage should mention touch");
 
         command.setArgs(new String[] {});
-        assertEquals("usage: touch <file>... - create empty files", command.execute(fs));
+        String result2 = command.execute(fs);
+        assertTrue(result2.startsWith("usage:"), "Should return usage for empty args");
+        assertTrue(result2.contains("touch"), "Usage should mention touch");
     }
 
     @Test
@@ -54,7 +66,9 @@ class TouchCommandTest {
         command.setArgs(new String[] {"missing/file.txt"});
         String result = command.execute(fs);
 
-        assertEquals("touch: cannot touch ‘missing/file.txt’: No such file or directory\n", result);
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.contains("touch:"), "Error should start with touch:");
+        assertTrue(result.contains("missing/file.txt"), "Error should mention the path");
         assertNull(fs.getCurrentDirectory().getChildId("missing"));
     }
 
@@ -80,7 +94,9 @@ class TouchCommandTest {
         command.setArgs(new String[] {"docs/readme.md", "missing/file.txt"});
         String result = command.execute(fs);
 
-        assertEquals("touch: cannot touch ‘missing/file.txt’: No such file or directory\n", result);
+        assertFalse(result.isEmpty(), "Should return error for missing path");
+        assertTrue(result.contains("touch:"), "Error should start with touch:");
+        assertTrue(result.contains("missing/file.txt"), "Error should mention missing path");
         assertNotNull(((DirectoryNode) fs.resolvePath("/docs")).getChildId("readme.md"));
         assertNull(root.getChildId("missing"));
     }

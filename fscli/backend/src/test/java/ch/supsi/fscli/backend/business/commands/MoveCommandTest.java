@@ -1,9 +1,9 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
-import ch.supsi.fscli.backend.business.filesystem.INode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,29 +15,44 @@ class MoveCommandTest {
 
     private FileSystem fs;
     private MoveCommand command;
+    private TranslationsController mockTranslations;
 
     @BeforeEach
     void setUp() throws Exception {
+        // Reset FileSystem singleton
         Field instance = FileSystem.class.getDeclaredField("myself");
         instance.setAccessible(true);
         instance.set(null, null);
 
         fs = FileSystem.getInstance();
-        command = new MoveCommand();
+
+        // Crea il mock di TranslationsController
+        mockTranslations = CommandTestHelper.createMockTranslationsController();
+
+        // Usa dependency injection
+        command = new MoveCommand(mockTranslations);
     }
 
     @Test
     void returnsUsageWhenWrongArity() {
-        assertEquals("usage: mv <source> <destination> - move a file/directory to a new file/directory", command.execute(fs));
+        String result1 = command.execute(fs);
+        assertTrue(result1.startsWith("usage:"), "Should return usage when no args");
+        assertTrue(result1.contains("mv"), "Usage should mention mv");
 
         command.setArgs(new String[] {"one"});
-        assertEquals("usage: mv <source> <destination> - move a file/directory to a new file/directory", command.execute(fs));
+        String result2 = command.execute(fs);
+        assertTrue(result2.startsWith("usage:"), "Should return usage when only one arg");
+        assertTrue(result2.contains("mv"), "Usage should mention mv");
     }
 
     @Test
     void errorsWhenSourceMissing() {
         command.setArgs(new String[] {"missing", "dest"});
-        assertEquals("mv: cannot stat 'missing': No such file or directory", command.execute(fs));
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.startsWith("mv:"), "Error should start with mv:");
+        assertTrue(result.contains("missing"), "Error should mention missing file");
     }
 
     @Test
@@ -48,7 +63,7 @@ class MoveCommandTest {
         command.setArgs(new String[] {"old.txt", "new.txt"});
         String result = command.execute(fs);
 
-        assertEquals("", result);
+        assertEquals("", result, "Successful move should return empty string");
         assertNull(root.getChildId("old.txt"));
         Integer newId = root.getChildId("new.txt");
         assertNotNull(newId);
@@ -64,7 +79,7 @@ class MoveCommandTest {
         command.setArgs(new String[] {"file.txt", "target"});
         String result = command.execute(fs);
 
-        assertEquals("", result);
+        assertEquals("", result, "Successful move should return empty string");
         assertNull(root.getChildId("file.txt"));
         assertEquals(file.getId(), destDir.getChildId("file.txt"));
     }
@@ -78,7 +93,10 @@ class MoveCommandTest {
         command.setArgs(new String[] {"a.txt", "b.txt"});
         String result = command.execute(fs);
 
-        assertEquals("mv: cannot move 'a.txt' to 'b.txt': File exists", result);
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.startsWith("mv:"), "Error should start with mv:");
+        assertTrue(result.contains("a.txt"), "Error should mention source");
+        assertTrue(result.contains("b.txt"), "Error should mention destination");
         assertNotNull(root.getChildId("a.txt"));
         assertNotNull(root.getChildId("b.txt"));
     }
@@ -92,7 +110,9 @@ class MoveCommandTest {
         command.setArgs(new String[] {"parent", "parent/child"});
         String result = command.execute(fs);
 
-        assertEquals("mv: cannot move 'parent' to a subdirectory of itself", result);
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.startsWith("mv:"), "Error should start with mv:");
+        assertTrue(result.contains("parent"), "Error should mention parent directory");
         assertEquals(parent.getId(), root.getChildId("parent"));
         assertEquals(child.getId(), parent.getChildId("child"));
     }
@@ -105,7 +125,7 @@ class MoveCommandTest {
         command.setArgs(new String[] {"file.txt", "file.txt"});
         String result = command.execute(fs);
 
-        assertEquals("", result);
+        assertEquals("", result, "Moving to same path should succeed silently");
         assertEquals(file.getId(), root.getChildId("file.txt"));
     }
 }

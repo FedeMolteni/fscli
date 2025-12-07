@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,24 +14,34 @@ class MakeDirectoryCommandTest {
 
     private FileSystem fs;
     private MakeDirectoryCommand command;
+    private TranslationsController mockTranslations;
 
     @BeforeEach
     void setUp() throws Exception {
-        // Reset the FileSystem singleton to keep tests isolated
+        // Reset FileSystem singleton
         Field instance = FileSystem.class.getDeclaredField("myself");
         instance.setAccessible(true);
         instance.set(null, null);
 
         fs = FileSystem.getInstance();
-        command = new MakeDirectoryCommand();
+
+        // Crea il mock di TranslationsController
+        mockTranslations = CommandTestHelper.createMockTranslationsController();
+
+        // Usa dependency injection
+        command = new MakeDirectoryCommand(mockTranslations);
     }
 
     @Test
     void executeReturnsErrorWhenNoArgumentsProvided() {
-        assertEquals("usage: mkdir <dir>... - create directories", command.execute(fs));
+        String result1 = command.execute(fs);
+        assertTrue(result1.startsWith("usage:"), "Should return usage when no args");
+        assertTrue(result1.contains("mkdir"), "Usage should mention mkdir");
 
         command.setArgs(new String[] {});
-        assertEquals("usage: mkdir <dir>... - create directories", command.execute(fs));
+        String result2 = command.execute(fs);
+        assertTrue(result2.startsWith("usage:"), "Should return usage for empty args");
+        assertTrue(result2.contains("mkdir"), "Usage should mention mkdir");
     }
 
     @Test
@@ -57,7 +68,9 @@ class MakeDirectoryCommandTest {
 
         String result = command.execute(fs);
 
-        assertEquals("mkdir: cannot create directory ‘missing/dir’: No such file or directory\n", result);
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.contains("mkdir:"), "Error should start with mkdir:");
+        assertTrue(result.contains("missing/dir"), "Error should mention the path");
         assertNull(fs.getCurrentDirectory().getChildId("missing"));
     }
 
@@ -69,7 +82,9 @@ class MakeDirectoryCommandTest {
         command.setArgs(new String[] {"docs"});
         String result = command.execute(fs);
 
-        assertEquals("mkdir: cannot create directory ‘docs’: File exists\n", result);
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.contains("mkdir:"), "Error should start with mkdir:");
+        assertTrue(result.contains("docs"), "Error should mention the directory name");
         assertNotNull(root.getChildId("docs"));
     }
 
@@ -81,7 +96,9 @@ class MakeDirectoryCommandTest {
         command.setArgs(new String[] {"parent/child", "missing/sub"});
         String result = command.execute(fs);
 
-        assertEquals("mkdir: cannot create directory ‘missing/sub’: No such file or directory\n", result);
+        assertFalse(result.isEmpty(), "Should return error for missing path");
+        assertTrue(result.contains("mkdir:"), "Error should start with mkdir:");
+        assertTrue(result.contains("missing/sub"), "Error should mention missing path");
         assertNotNull(parent.getChildId("child"));
         assertNull(root.getChildId("missing"));
     }

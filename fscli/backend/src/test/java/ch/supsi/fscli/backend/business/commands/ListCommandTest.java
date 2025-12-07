@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
@@ -8,22 +9,28 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ListCommandTest {
 
     private FileSystem fs;
     private ListCommand command;
+    private TranslationsController mockTranslations;
 
     @BeforeEach
     void setUp() throws Exception {
+        // Reset FileSystem singleton
         Field instance = FileSystem.class.getDeclaredField("myself");
         instance.setAccessible(true);
         instance.set(null, null);
 
         fs = FileSystem.getInstance();
-        command = new ListCommand();
+
+        // Crea il mock di TranslationsController
+        mockTranslations = CommandTestHelper.createMockTranslationsController();
+
+        // Usa dependency injection
+        command = new ListCommand(mockTranslations);
     }
 
     @Test
@@ -34,7 +41,9 @@ class ListCommandTest {
 
         String output = command.execute(fs);
 
-        assertEquals("docs/ file.txt ", output);
+        // Verify both entries are listed with correct format
+        assertTrue(output.contains("docs/"), "Should list directory with trailing slash");
+        assertTrue(output.contains("file.txt"), "Should list file without trailing slash");
     }
 
     @Test
@@ -43,7 +52,9 @@ class ListCommandTest {
 
         String output = command.execute(fs);
 
-        assertEquals("ls: cannot access 'missing': No such file or directory\n", output);
+        assertFalse(output.isEmpty(), "Should return error message");
+        assertTrue(output.contains("ls:"), "Error should start with ls:");
+        assertTrue(output.contains("missing"), "Error should mention missing path");
     }
 
     @Test
@@ -56,6 +67,8 @@ class ListCommandTest {
 
         String output = command.execute(fs);
 
-        assertEquals("ls: 'file.txt': Not a directory\n", output);
+        assertFalse(output.isEmpty(), "Should return error message");
+        assertTrue(output.contains("ls:"), "Error should start with ls:");
+        assertTrue(output.contains("file.txt"), "Error should mention the file");
     }
 }

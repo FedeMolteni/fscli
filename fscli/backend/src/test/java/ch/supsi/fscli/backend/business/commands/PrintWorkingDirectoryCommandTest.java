@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,16 +15,22 @@ class PrintWorkingDirectoryCommandTest {
 
     private FileSystem fs;
     private PrintWorkingDirectoryCommand command;
+    private TranslationsController mockTranslations;
 
     @BeforeEach
     void setUp() throws Exception {
-        // Reset singleton to ensure isolated filesystem per test
+        // Reset FileSystem singleton
         Field instance = FileSystem.class.getDeclaredField("myself");
         instance.setAccessible(true);
         instance.set(null, null);
 
         fs = FileSystem.getInstance();
-        command = new PrintWorkingDirectoryCommand();
+
+        // Crea il mock di TranslationsController
+        mockTranslations = CommandTestHelper.createMockTranslationsController();
+
+        // Usa dependency injection
+        command = new PrintWorkingDirectoryCommand(mockTranslations);
     }
 
     @Test

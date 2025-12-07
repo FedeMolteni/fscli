@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,30 +14,43 @@ class ChangeDirectoryCommandTest {
 
     private FileSystem fs;
     private ChangeDirectoryCommand command;
+    private TranslationsController mockTranslations;
 
     @BeforeEach
     void setUp() throws Exception {
-        // Reset the FileSystem singleton to isolate test state
+        // Reset FileSystem singleton
         Field instance = FileSystem.class.getDeclaredField("myself");
         instance.setAccessible(true);
         instance.set(null, null);
 
         fs = FileSystem.getInstance();
-        command = new ChangeDirectoryCommand();
+
+        // Crea il mock di TranslationsController
+        mockTranslations = CommandTestHelper.createMockTranslationsController();
+
+        // Usa dependency injection
+        command = new ChangeDirectoryCommand(mockTranslations);
     }
 
     @Test
     void returnsErrorWhenNoArgumentsProvided() {
-        assertEquals("usage: cd <path> - change the current directory", command.execute(fs));
+        String result1 = command.execute(fs);
+        assertTrue(result1.startsWith("usage:"), "Should return usage when no args");
+        assertTrue(result1.contains("cd"), "Usage should mention cd");
 
         command.setArgs(new String[] {});
-        assertEquals("usage: cd <path> - change the current directory", command.execute(fs));
+        String result2 = command.execute(fs);
+        assertTrue(result2.startsWith("usage:"), "Should return usage for empty args");
+        assertTrue(result2.contains("cd"), "Usage should mention cd");
     }
 
     @Test
     void returnsErrorWhenTooManyArgumentsProvided() {
         command.setArgs(new String[] {"one", "two"});
-        assertEquals("usage: cd <path> - change the current directory", command.execute(fs));
+        String result = command.execute(fs);
+
+        assertTrue(result.startsWith("usage:"), "Should return usage for too many args");
+        assertTrue(result.contains("cd"), "Usage should mention cd");
     }
 
     @Test
@@ -44,7 +58,9 @@ class ChangeDirectoryCommandTest {
         command.setArgs(new String[] {"missing"});
         String result = command.execute(fs);
 
-        assertEquals("cd: missing: No such file or directory", result);
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.startsWith("cd:"), "Error should start with cd:");
+        assertTrue(result.contains("missing"), "Error should mention missing path");
         assertEquals(fs.getRootDirectory().getId(), fs.getCurrentDirectory().getId());
     }
 
@@ -56,7 +72,9 @@ class ChangeDirectoryCommandTest {
         command.setArgs(new String[] {"file.txt"});
         String result = command.execute(fs);
 
-        assertEquals("cd: file.txt: Not a directory", result);
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.startsWith("cd:"), "Error should start with cd:");
+        assertTrue(result.contains("file.txt"), "Error should mention the file");
         assertEquals(root.getId(), fs.getCurrentDirectory().getId());
     }
 
@@ -68,7 +86,7 @@ class ChangeDirectoryCommandTest {
         command.setArgs(new String[] {"docs"});
         String result = command.execute(fs);
 
-        assertEquals("", result);
+        assertEquals("", result, "Successful cd should return empty string");
         assertEquals(dir.getId(), fs.getCurrentDirectory().getId());
     }
 
@@ -81,7 +99,7 @@ class ChangeDirectoryCommandTest {
         command.setArgs(new String[] {"/parent/child"});
         String result = command.execute(fs);
 
-        assertEquals("", result);
+        assertEquals("", result, "Successful cd should return empty string");
         assertEquals(child.getId(), fs.getCurrentDirectory().getId());
     }
 
