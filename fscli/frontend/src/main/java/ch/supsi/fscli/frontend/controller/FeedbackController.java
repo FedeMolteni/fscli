@@ -1,17 +1,17 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.translations.TranslationsController;
+import ch.supsi.fscli.frontend.model.TranslationsModel;
 import ch.supsi.fscli.frontend.view.FeedbackView;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
 
 public class FeedbackController {
 
     private static FeedbackController myself;
-    private final TranslationsController translations;
+    private final TranslationsModel translations;
     private final FeedbackView feedbackView;
 
     private FeedbackController() {
-        translations = TranslationsController.getInstance();
+        translations = TranslationsModel.getInstance();
         feedbackView = LogViewFxml.getInstance();
     }
 
