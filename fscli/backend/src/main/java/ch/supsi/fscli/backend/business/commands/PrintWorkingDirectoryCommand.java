@@ -16,8 +16,14 @@ public final class PrintWorkingDirectoryCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public PrintWorkingDirectoryCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    PrintWorkingDirectoryCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     @Override

@@ -14,8 +14,14 @@ public final class ChangeDirectoryCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public ChangeDirectoryCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    ChangeDirectoryCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     @Override

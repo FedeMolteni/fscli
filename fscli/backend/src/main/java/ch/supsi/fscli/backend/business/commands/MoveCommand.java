@@ -10,8 +10,14 @@ public final class MoveCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public MoveCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    MoveCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     @Override

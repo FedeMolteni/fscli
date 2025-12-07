@@ -13,8 +13,14 @@ public final class MakeDirectoryCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public MakeDirectoryCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    MakeDirectoryCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     /**

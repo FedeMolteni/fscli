@@ -8,8 +8,14 @@ public final class ClearCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public ClearCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    ClearCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     @Override

@@ -10,8 +10,14 @@ public final class HelpCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public HelpCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    HelpCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     @Override

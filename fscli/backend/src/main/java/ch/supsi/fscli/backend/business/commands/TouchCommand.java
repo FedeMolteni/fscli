@@ -13,8 +13,14 @@ public final class TouchCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public TouchCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    TouchCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     @Override

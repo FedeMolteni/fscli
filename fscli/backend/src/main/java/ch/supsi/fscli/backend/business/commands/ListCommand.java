@@ -14,8 +14,14 @@ public final class ListCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
+    // Costruttore pubblico - usato in produzione
     public ListCommand() {
-        this.translationsController = TranslationsController.getInstance();
+        this(TranslationsController.getInstance());
+    }
+
+    // Costruttore package-private - usato nei test per dependency injection
+    ListCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     /**
