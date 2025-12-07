@@ -85,4 +85,9 @@ public final class MakeDirectoryCommand implements ICommand {
     public String getSynopsis() {
         return translationsController.translate("command.mkdir.synopsis");
     }
+
+    @Override
+    public String getUsage() {
+        return translationsController.translate("command.usage.prefix") + " " + getSynopsis();
+    }
 }

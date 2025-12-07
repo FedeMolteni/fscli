@@ -91,6 +91,11 @@ public final class MoveCommand implements ICommand {
         return translationsController.translate("command.mv.synopsis");
     }
 
+    @Override
+    public String getUsage() {
+        return translationsController.translate("command.usage.prefix") + " " + getSynopsis();
+    }
+
     private boolean isAncestor(DirectoryNode ancestor, DirectoryNode node, FileSystem fs) {
         DirectoryNode cursor = node;
         while (cursor != null) {

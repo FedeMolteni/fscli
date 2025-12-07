@@ -65,4 +65,9 @@ public final class TouchCommand implements ICommand {
     public String getSynopsis() {
         return translationsController.translate("command.touch.synopsis");
     }
+
+    @Override
+    public String getUsage() {
+        return translationsController.translate("command.usage.prefix") + " " + getSynopsis();
+    }
 }

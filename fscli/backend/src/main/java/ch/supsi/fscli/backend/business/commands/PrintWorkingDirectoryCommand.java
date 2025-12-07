@@ -75,6 +75,11 @@ public final class PrintWorkingDirectoryCommand implements ICommand {
         return translationsController.translate("command.pwd.synopsis");
     }
 
+    @Override
+    public String getUsage() {
+        return translationsController.translate("command.usage.prefix") + " " + getSynopsis();
+    }
+
     private boolean isRoot(DirectoryNode node) {
         Integer parentId = node.getChildId("..");
         return parentId != null && parentId.equals(node.getId());

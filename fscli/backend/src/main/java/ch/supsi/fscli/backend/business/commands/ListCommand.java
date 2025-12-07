@@ -108,4 +108,9 @@ public final class ListCommand implements ICommand {
     public String getSynopsis() {
         return translationsController.translate("command.ls.synopsis");
     }
+
+    @Override
+    public String getUsage() {
+        return translationsController.translate("command.usage.prefix") + " " + getSynopsis();
+    }
 }
