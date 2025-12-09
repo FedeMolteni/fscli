@@ -4,10 +4,14 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Implementation of the 'ls' command.
  * Lists the contents of the current directory or specific directories provided as arguments.
+ * Supports '-i' flag to show inode numbers ONLY if it is the first argument.
  */
 public final class ListCommand implements ICommand {
 
@@ -32,44 +36,64 @@ public final class ListCommand implements ICommand {
      */
     @Override
     public String execute(FileSystem fs) {
-
         final StringBuilder out = new StringBuilder();
 
-        // Default behavior: list the current directory if no arguments are provided
-        if (args == null || args.length == 0) {
-            appendChildren(fs.getCurrentDirectory(), out, fs);
-        } else {
-            // Iterate over specific paths provided as arguments
-            for (String rawPath : args) {
+        boolean showInode = false;
+        List<String> paths = new ArrayList<>();
 
-                // Resolve the path. Note: Currently casting directly to DirectoryNode.
-                // If the path points to a file, this would throw a ClassCastException in a real scenario
-                // unless handled. Ideally, 'ls' on a file should just print the filename.
+        // 1. Controlla se il PRIMO argomento è -i
+        if (args != null && args.length > 0) {
+            int startIndex = 0;
+
+            if ("-i".equals(args[0])) {
+                showInode = true;
+                startIndex = 1; // Se presente, i percorsi iniziano dall'indice 1
+            }
+
+            // Raccoglie i restanti argomenti come percorsi
+            paths.addAll(Arrays.asList(args).subList(startIndex, args.length));
+        }
+
+        // 2. Se la lista dei percorsi è vuota (es. "ls" o "ls -i"), usa la directory corrente
+        if (paths.isEmpty()) {
+            appendChildren(fs.getCurrentDirectory(), out, fs, showInode);
+        } else {
+            // 3. Itera sui percorsi specificati
+            for (String rawPath : paths) {
                 INode node = fs.resolvePath(rawPath);
 
-                // Check if the path exists and is a directory
+                // Gestione errori o file singoli
                 if (!(node instanceof DirectoryNode)) {
-                    // If it's null (does not exist) or not a directory (handling as error for now)
                     if (node == null) {
                         out.append(String.format(translationsController.translate("command.ls.error.cannotAccess"), rawPath));
                         out.append("\n");
                     } else {
-                        // Optional: Handle file listing here if needed, currently treating as error/unhandled
-                        out.append(String.format(translationsController.translate("command.ls.error.notADirectory"), rawPath));
-                        out.append("\n");
+                        // È un file: stampalo (con inode se richiesto)
+                        if (showInode) {
+                            out.append(node.getId()).append(" ");
+                        }
+                        out.append(rawPath).append("\n");
                     }
                     continue;
                 }
 
                 DirectoryNode dir = (DirectoryNode) node;
 
-                // If multiple directories are listed, it's common practice to print the directory name headers,
-                // but here we simply append the children.
-                appendChildren(dir, out, fs);
+                // Se l'utente ha chiesto più percorsi, stampa l'intestazione (es. "docs:")
+                if (paths.size() > 1) {
+                    out.append(rawPath).append(":\n");
+                }
+
+                appendChildren(dir, out, fs, showInode);
+
+                // Aggiunge una riga vuota tra una cartella e l'altra per leggibilità
+                if (paths.size() > 1) {
+                    out.append("\n");
+                }
             }
         }
 
-        return out.toString();
+        return out.toString().trim();
     }
 
     /**
@@ -78,8 +102,9 @@ public final class ListCommand implements ICommand {
      *
      * @param dir The directory to list.
      * @param sb  The StringBuilder to append results to.
+     * @param showInode The boolean value to check if we want to show the inode or not
      */
-    private void appendChildren(DirectoryNode dir, final StringBuilder sb, FileSystem fs) {
+    private void appendChildren(DirectoryNode dir, final StringBuilder sb, FileSystem fs, boolean showInode) {
         dir.getChildren().keySet().stream()
                 .filter(s -> !s.equals("."))  // Exclude current directory reference
                 .filter(s -> !s.equals("..")) // Exclude parent directory reference
@@ -88,20 +113,19 @@ public final class ListCommand implements ICommand {
                     Integer childId = dir.getChildId(filename);
                     INode child = childId != null ? fs.getInode(childId) : null;
                     String suffix = (child instanceof DirectoryNode) ? "/" : "";
-                    sb.append(filename).append(suffix).append(" ");
+
+                    if (showInode && childId != null) {
+                        sb.append(childId).append(" ");
+                    }
+
+                    sb.append(filename).append(suffix).append("  ");
                 });
+        sb.append("\n");
     }
 
-    /**
-     * Sets the arguments for the command.
-     *
-     * @param args The command line arguments (paths).
-     */
     @Override
     public void setArgs(String[] args) {
-        if (args != null && args.length > 0) {
-            this.args = args;
-        }
+        this.args = args;
     }
 
     @Override
