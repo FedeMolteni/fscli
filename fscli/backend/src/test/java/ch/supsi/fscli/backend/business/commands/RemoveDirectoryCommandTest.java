@@ -1,0 +1,113 @@
+package ch.supsi.fscli.backend.business.commands;
+
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
+import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
+import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class RemoveDirectoryCommandTest {
+
+    private FileSystem fs;
+    private RemoveDirectoryCommand command;
+    private TranslationsController mockTranslations;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        // Reset FileSystem singleton
+        Field instance = FileSystem.class.getDeclaredField("myself");
+        instance.setAccessible(true);
+        instance.set(null, null);
+
+        fs = FileSystem.getInstance();
+
+        mockTranslations = CommandTestHelper.createMockTranslationsController();
+        command = new RemoveDirectoryCommand(mockTranslations);
+    }
+
+    @Test
+    void executeReturnsErrorWhenNoArgumentsProvided() {
+        String result1 = command.execute(fs);
+        assertTrue(result1.startsWith("usage:"), "Should return usage when no args");
+        assertTrue(result1.contains("rmdir"), "Usage should mention rmdir");
+
+        command.setArgs(new String[] {});
+        String result2 = command.execute(fs);
+        assertTrue(result2.startsWith("usage:"), "Should return usage for empty args");
+        assertTrue(result2.contains("rmdir"), "Usage should mention rmdir");
+    }
+
+    @Test
+    void executeRemovesEmptyDirectory() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        DirectoryNode docs = fs.createDirectory(root, "docs");
+
+        command.setArgs(new String[] {"docs"});
+        String result = command.execute(fs);
+
+        assertEquals("", result);
+        assertNull(root.getChildId("docs"));
+        assertNull(fs.getInode(docs.getId()));
+    }
+
+    @Test
+    void executeFailsWhenDirectoryDoesNotExist() {
+        command.setArgs(new String[] {"missing"});
+
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.contains("rmdir:"), "Error should start with rmdir:");
+        assertTrue(result.contains("missing"), "Error should mention the path");
+    }
+
+    @Test
+    void executeFailsWhenTargetIsNotADirectory() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file.txt");
+
+        command.setArgs(new String[] {"file.txt"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.contains("rmdir:"), "Error should start with rmdir:");
+        assertTrue(result.contains("file.txt"), "Error should mention the file name");
+        assertNotNull(root.getChildId("file.txt"));
+    }
+
+    @Test
+    void executeFailsWhenDirectoryIsNotEmpty() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        DirectoryNode parent = fs.createDirectory(root, "parent");
+        fs.createFile(parent, "child.txt");
+
+        command.setArgs(new String[] {"parent"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error message");
+        assertTrue(result.contains("Directory not empty"), "Should mention that directory is not empty");
+        assertNotNull(root.getChildId("parent"));
+        assertNotNull(fs.getInode(parent.getId()));
+    }
+
+    @Test
+    void executeProcessesMultipleArgumentsWithMixedResults() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createDirectory(root, "emptyDir");
+        DirectoryNode busyDir = fs.createDirectory(root, "busy");
+        fs.createFile(busyDir, "file.txt");
+
+        command.setArgs(new String[] {"emptyDir", "busy", "missing"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error messages for failures");
+        assertNull(root.getChildId("emptyDir"), "Empty directory should be removed");
+        assertNotNull(root.getChildId("busy"), "Non-empty directory should remain");
+        assertTrue(result.contains("busy"), "Should mention non-empty directory in errors");
+        assertTrue(result.contains("missing"), "Should mention missing directory in errors");
+    }
+}

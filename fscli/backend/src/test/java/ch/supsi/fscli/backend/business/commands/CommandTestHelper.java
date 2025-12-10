@@ -61,6 +61,12 @@ public class CommandTestHelper {
         translations.put("command.mkdir.error.noSuchFileOrDirectory", "mkdir: cannot create directory '%s': No such file or directory");
         translations.put("command.mkdir.error.fileExists", "mkdir: cannot create directory '%s': File exists");
 
+        // rmdir command
+        translations.put("command.rmdir.synopsis", "rmdir <dir>... - remove empty directories");
+        translations.put("command.rmdir.error.noSuchFileOrDirectory", "rmdir: failed to remove '%s': No such file or directory");
+        translations.put("command.rmdir.error.notADirectory", "rmdir: failed to remove '%s': Not a directory");
+        translations.put("command.rmdir.error.directoryNotEmpty", "rmdir: failed to remove '%s': Directory not empty");
+
         // mv command
         translations.put("command.mv.synopsis", "mv <source> <destination> - move a file/directory to a new file/directory");
         translations.put("command.mv.error.cannotStat", "mv: cannot stat '%s': No such file or directory");
