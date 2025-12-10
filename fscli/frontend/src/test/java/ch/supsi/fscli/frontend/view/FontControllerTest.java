@@ -72,9 +72,9 @@ class FontControllerTest {
         String expected = "-fx-font-family: 'Arial'; -fx-font-size: 14.0;";
         assertEquals(expected, node.getStyle());
 
-        // Verify that PreferencesController was called
-        verify(preferencesController).getPreference("testView.font-family");
-        verify(preferencesController).getPreference("testView.font-size");
+        // Verify that PreferencesController was called twice (once with null, once with valid node)
+        verify(preferencesController, times(2)).getPreference("testView.font-family");
+        verify(preferencesController, times(2)).getPreference("testView.font-size");
     }
 
     @Test
