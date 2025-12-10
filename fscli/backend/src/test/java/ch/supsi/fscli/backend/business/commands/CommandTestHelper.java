@@ -67,6 +67,11 @@ public class CommandTestHelper {
         translations.put("command.rmdir.error.notADirectory", "rmdir: failed to remove '%s': Not a directory");
         translations.put("command.rmdir.error.directoryNotEmpty", "rmdir: failed to remove '%s': Directory not empty");
 
+        // rm command
+        translations.put("command.rm.synopsis", "rm <file>... - remove files");
+        translations.put("command.rm.error.noSuchFileOrDirectory", "rm: cannot remove '%s': No such file or directory");
+        translations.put("command.rm.error.isADirectory", "rm: cannot remove '%s': Is a directory");
+
         // mv command
         translations.put("command.mv.synopsis", "mv <source> <destination> - move a file/directory to a new file/directory");
         translations.put("command.mv.error.cannotStat", "mv: cannot stat '%s': No such file or directory");
