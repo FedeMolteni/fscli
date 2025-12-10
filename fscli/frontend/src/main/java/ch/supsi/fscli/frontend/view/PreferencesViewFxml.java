@@ -4,6 +4,7 @@ import ch.supsi.fscli.frontend.controller.PreferencesController;
 import ch.supsi.fscli.frontend.controller.TranslationController;
 import ch.supsi.fscli.frontend.controller.FeedbackController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
+import com.google.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
@@ -46,9 +47,10 @@ public class PreferencesViewFxml {
     private Button cancelButton;
 
     private Stage dialogStage;
-    private final PreferencesController preferencesController = PreferencesController.getInstance();
-    private final TranslationController translationsController = TranslationController.getInstance();
-    private final FeedbackController feedbackController = FeedbackController.getInstance();
+    private final PreferencesController preferencesController;
+    private final TranslationController translationsController;
+    private final FeedbackController feedbackController;
+    private final FxmlViewLoader fxmlViewLoader;
 
     // Valori originali per tracciare i cambiamenti
     private String originalLanguage;
@@ -58,8 +60,20 @@ public class PreferencesViewFxml {
     private Integer originalLogLines;
     private Integer originalOutputLines;
 
+    @Inject
+    public PreferencesViewFxml(
+            PreferencesController preferencesController,
+            TranslationController translationsController,
+            FeedbackController feedbackController,
+            FxmlViewLoader fxmlViewLoader) {
+        this.preferencesController = preferencesController;
+        this.translationsController = translationsController;
+        this.feedbackController = feedbackController;
+        this.fxmlViewLoader = fxmlViewLoader;
+    }
+
     public void showDialog() {
-        FxmlViewLoader.getInstance().load(this, "/preferences.fxml");
+        fxmlViewLoader.load(this, "/preferences.fxml");
 
         dialogStage = new Stage();
         dialogStage.setTitle(translationsController.translate("menu.preferences.title"));

@@ -1,23 +1,17 @@
 package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.frontend.model.FileSystemModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
+@Singleton
 public class FileSystemController implements EventHandler {
-
-    private static FileSystemController myself;
 
     private final FileSystemModel fileSystemModel;
 
-    private FileSystemController() {
-        fileSystemModel = FileSystemModel.getInstance();
-    }
-
-    public static FileSystemController getInstance() {
-        if (myself == null) {
-            myself = new FileSystemController();
-        }
-
-        return myself;
+    @Inject
+    public FileSystemController(FileSystemModel fileSystemModel) {
+        this.fileSystemModel = fileSystemModel;
     }
 
     /**

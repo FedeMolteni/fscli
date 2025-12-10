@@ -5,16 +5,18 @@ import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.observer.*;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
+@Singleton
 public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, Observer {
 
-    private static OutputViewFxml myself;
-
     private String message;
+    private final FileSystemModel fileSystemModel;
 
     @FXML
     private ScrollPane outputScrollPane;
@@ -22,15 +24,10 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
     @FXML
     private TextArea outputArea;
 
-    private OutputViewFxml() {}
-
-    public static OutputViewFxml getInstance() {
-        if (myself == null) {
-            myself = new OutputViewFxml();
-            FxmlViewLoader.getInstance().load(myself, "/output.fxml");
-        }
-
-        return myself;
+    @Inject
+    public OutputViewFxml(FxmlViewLoader fxmlViewLoader, FileSystemModel fileSystemModel) {
+        this.fileSystemModel = fileSystemModel;
+        fxmlViewLoader.load(this, "/output.fxml");
     }
 
     @Override
@@ -72,8 +69,8 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
 
     @Override
     public void registerObservers() {
-        FileSystemModel.getInstance().addObserver(this);
-        System.out.println(getClass().getSimpleName() + " registered as observer on FileSystemModel.getInstance()");
+        fileSystemModel.addObserver(this);
+        System.out.println(getClass().getSimpleName() + " registered as observer on FileSystemModel");
     }
 
     @Override

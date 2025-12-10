@@ -2,27 +2,23 @@ package ch.supsi.fscli.frontend.model;
 
 import ch.supsi.fscli.backend.application.pom.PomInformationController;
 import ch.supsi.fscli.frontend.observer.*;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 /**
  * Model per le informazioni dell'applicazione (About dialog).
  * Implementa Observable per notificare quando la finestra About viene aperta.
  */
+@Singleton
 public class InformationModel implements Observable {
-    private static InformationModel myself;
     private final PomInformationController pomInformationController;
     private final ObservableSupport observableSupport;
 
-    protected InformationModel() {
+    @Inject
+    public InformationModel() {
+        // Backend PomInformationController still uses Singleton pattern (not refactored)
         pomInformationController = PomInformationController.getInstance();
         this.observableSupport = new ObservableSupport(this);
-    }
-
-    public static InformationModel getInstance() {
-        if (myself == null) {
-            myself = new InformationModel();
-        }
-
-        return myself;
     }
 
     public String getBackendVersion(){

@@ -2,24 +2,29 @@ package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.backend.business.persistence.PersistanceModel;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
 
+@Singleton
 public class SaveFileSystemController {
 
-    private static SaveFileSystemController myself;
-    private final TranslationController translationsController = TranslationController.getInstance();
+    private final TranslationController translationsController;
+    private final FileSystemModel fileSystemModel;
+    private final FeedbackController feedbackController;
 
-    private SaveFileSystemController() {}
-
-    public static SaveFileSystemController getInstance() {
-        if (myself == null) {
-            myself = new SaveFileSystemController();
-        }
-        return myself;
+    @Inject
+    public SaveFileSystemController(
+            TranslationController translationsController,
+            FileSystemModel fileSystemModel,
+            FeedbackController feedbackController) {
+        this.translationsController = translationsController;
+        this.fileSystemModel = fileSystemModel;
+        this.feedbackController = feedbackController;
     }
 
     /**
@@ -27,8 +32,7 @@ public class SaveFileSystemController {
      * Altrimenti, chiama handleSaveAs per chiedere dove salvare.
      */
     public void handleSave() {
-        FileSystemModel model = FileSystemModel.getInstance();
-        String currentPath = model.getCurrentFilePath();
+        String currentPath = fileSystemModel.getCurrentFilePath();
 
         if (currentPath != null) {
             // Salva direttamente nel file esistente
@@ -43,8 +47,6 @@ public class SaveFileSystemController {
      * Salva il filesystem chiedendo sempre dove salvare (Save As).
      */
     public void handleSaveAs() {
-        FileSystemModel model = FileSystemModel.getInstance();
-
         // Crea il FileChooser
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle(translationsController.translate("menu.saveAs.title"));
@@ -60,8 +62,8 @@ public class SaveFileSystemController {
         fileChooser.setSelectedExtensionFilter(jsonFilter);
 
         // Se c'è un percorso corrente, usa la stessa directory come default
-        if (model.getCurrentFilePath() != null) {
-            File currentFile = new File(model.getCurrentFilePath());
+        if (fileSystemModel.getCurrentFilePath() != null) {
+            File currentFile = new File(fileSystemModel.getCurrentFilePath());
             if (currentFile.getParentFile() != null && currentFile.getParentFile().exists()) {
                 fileChooser.setInitialDirectory(currentFile.getParentFile());
                 fileChooser.setInitialFileName(currentFile.getName());
@@ -91,26 +93,22 @@ public class SaveFileSystemController {
      */
     private void saveToFile(String filePath) {
         try {
-            FileSystemModel model = FileSystemModel.getInstance();
+            // Salva il filesystem (backend still uses Singleton)
             PersistanceModel persistanceModel = PersistanceModel.getInstance();
-
-            // Salva il filesystem
             persistanceModel.saveFileSystem(filePath);
 
             // Aggiorna il percorso corrente
-            model.setCurrentFilePath(filePath);
+            fileSystemModel.setCurrentFilePath(filePath);
 
             // Resetta il flag delle modifiche non salvate
-            model.setHasUnsavedChanges(false);
+            fileSystemModel.setHasUnsavedChanges(false);
 
             // Log dell'operazione
-            FeedbackController feedbackController = FeedbackController.getInstance();
             String message = translationsController.translate("log.savedFileSystem") + " " + new File(filePath).getName();
             feedbackController.appendMessage(message);
 
         } catch (IOException e) {
             // Gestione errore
-            FeedbackController feedbackController = FeedbackController.getInstance();
             String errorMessage = translationsController.translate("error.saveFileSystem") + " " + e.getMessage();
             feedbackController.appendMessage(errorMessage);
         }

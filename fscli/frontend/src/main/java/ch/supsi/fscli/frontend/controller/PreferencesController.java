@@ -1,26 +1,21 @@
 package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.frontend.model.PreferencesModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 /**
  * Controller per la gestione delle preferenze.
  * Delega al PreferencesModel per le operazioni sulle preferenze.
  */
+@Singleton
 public class PreferencesController {
-
-    private static PreferencesController instance;
 
     private final PreferencesModel preferencesModel;
 
-    private PreferencesController() {
-        this.preferencesModel = PreferencesModel.getInstance();
-    }
-
-    public static PreferencesController getInstance() {
-        if (instance == null) {
-            instance = new PreferencesController();
-        }
-        return instance;
+    @Inject
+    public PreferencesController(PreferencesModel preferencesModel) {
+        this.preferencesModel = preferencesModel;
     }
 
     public Object getPreference(String key) {

@@ -3,23 +3,19 @@ package ch.supsi.fscli.frontend.controller;
 import ch.supsi.fscli.frontend.model.TranslationsModel;
 import ch.supsi.fscli.frontend.view.FeedbackView;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
+@Singleton
 public class FeedbackController {
 
-    private static FeedbackController myself;
     private final TranslationsModel translations;
     private final FeedbackView feedbackView;
 
-    private FeedbackController() {
-        translations = TranslationsModel.getInstance();
-        feedbackView = LogViewFxml.getInstance();
-    }
-
-    public static FeedbackController getInstance() {
-        if (myself == null) {
-            myself = new FeedbackController();
-        }
-        return myself;
+    @Inject
+    public FeedbackController(TranslationsModel translations, LogViewFxml feedbackView) {
+        this.translations = translations;
+        this.feedbackView = feedbackView;
     }
 
     public void appendLocalizedMessage(String key) {

@@ -1,27 +1,24 @@
 package ch.supsi.fscli.frontend.model;
 
 import ch.supsi.fscli.frontend.observer.*;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 /**
  * Model per la gestione delle preferenze dell'applicazione.
  * Implementa Observable per notificare quando le preferenze vengono salvate.
  */
+@Singleton
 public class PreferencesModel implements Observable {
-    private static PreferencesModel instance;
 
     private final ch.supsi.fscli.backend.application.preferences.PreferencesController backendPreferences;
     private final ObservableSupport observableSupport;
 
-    private PreferencesModel() {
+    @Inject
+    public PreferencesModel() {
+        // Backend PreferencesController still uses Singleton pattern (not refactored)
         this.backendPreferences = ch.supsi.fscli.backend.application.preferences.PreferencesController.getInstance();
         this.observableSupport = new ObservableSupport(this);
-    }
-
-    public static PreferencesModel getInstance() {
-        if (instance == null) {
-            instance = new PreferencesModel();
-        }
-        return instance;
     }
 
     public Object getPreference(String key) {

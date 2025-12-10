@@ -1,5 +1,7 @@
 package ch.supsi.fscli.frontend.controller;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 
@@ -8,20 +10,14 @@ import java.net.URL;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+@Singleton
 public class FxmlViewLoader {
 
-    private static FxmlViewLoader myself;
     private final PreferencesController preferencesController;
 
-    private FxmlViewLoader() {
-        preferencesController = PreferencesController.getInstance();
-    }
-
-    public static FxmlViewLoader getInstance() {
-        if (myself == null) {
-            myself = new FxmlViewLoader();
-        }
-        return myself;
+    @Inject
+    public FxmlViewLoader(PreferencesController preferencesController) {
+        this.preferencesController = preferencesController;
     }
 
     public Parent load(Object controller, String fxmlPath) {

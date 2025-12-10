@@ -7,15 +7,22 @@ import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.model.InformationModel;
 import ch.supsi.fscli.frontend.model.PreferencesModel;
 import ch.supsi.fscli.frontend.observer.*;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
+@Singleton
 public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, FeedbackView, Observer {
 
-    private static LogViewFxml myself;
+    private final FontController fontController;
+    private final FxmlViewLoader fxmlViewLoader;
+    private final InformationModel informationModel;
+    private final PreferencesModel preferencesModel;
+    private final TranslationController translationController;
 
     @FXML
     private ScrollPane logScrollPane;
@@ -23,20 +30,25 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
     @FXML
     private TextArea logArea;
 
-    private LogViewFxml() {}
-
-    public static LogViewFxml getInstance() {
-        if (myself == null) {
-            myself = new LogViewFxml();
-            FxmlViewLoader.getInstance().load(myself, "/log.fxml");
-        }
-        return myself;
+    @Inject
+    public LogViewFxml(
+            FxmlViewLoader fxmlViewLoader,
+            FontController fontController,
+            InformationModel informationModel,
+            PreferencesModel preferencesModel,
+            TranslationController translationController) {
+        this.fxmlViewLoader = fxmlViewLoader;
+        this.fontController = fontController;
+        this.informationModel = informationModel;
+        this.preferencesModel = preferencesModel;
+        this.translationController = translationController;
+        fxmlViewLoader.load(this, "/log.fxml");
     }
 
     @Override
     public void initialize(AbstractModel model) {
-        Parent root = FxmlViewLoader.getInstance().load(myself, "/log.fxml");
-        FontController.applyFont(root, "log");
+        Parent root = fxmlViewLoader.load(this, "/log.fxml");
+        fontController.applyFont(root, "log");
 
         applyVisibleLinesFromPreferences();
 
@@ -72,38 +84,37 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
     @Override
     public void registerObservers() {
         // Registra come observer di InformationModel per eventi About
-        InformationModel.getInstance().addObserver(this);
-        System.out.println(getClass().getSimpleName() + " registered as observer on InformationModel.getInstance()");
+        informationModel.addObserver(this);
+        System.out.println(getClass().getSimpleName() + " registered as observer on InformationModel");
 
         // Registra come observer di PreferencesModel per eventi Preferences
-        PreferencesModel.getInstance().addObserver(this);
-        System.out.println(getClass().getSimpleName() + " registered as observer on PreferencesModel.getInstance()");
+        preferencesModel.addObserver(this);
+        System.out.println(getClass().getSimpleName() + " registered as observer on PreferencesModel");
     }
 
     @Override
     public void update(Observable source, ObserverEvent event) {
-        TranslationController translations = TranslationController.getInstance();
 
         // Reagisce agli eventi ABOUT_DIALOG_OPENED
         if (event.getType() == EventType.ABOUT_DIALOG_OPENED) {
-            String message = translations.translate("log.openedAbout");
+            String message = translationController.translate("log.openedAbout");
             appendMessage(message);
         }
         // Reagisce agli eventi HELP_DIALOG_OPENED
         else if (event.getType() == EventType.HELP_DIALOG_OPENED) {
-            String message = translations.translate("log.openedHelp");
+            String message = translationController.translate("log.openedHelp");
             appendMessage(message);
         }
         // Reagisce agli eventi PREFERENCES_SAVED
         else if (event.getType() == EventType.PREFERENCES_SAVED) {
             // Estrai il percorso del file dal payload
             String filePath = (String) event.getPayload();
-            String message = translations.translate("log.savedPreferences") + " " + filePath;
+            String message = translationController.translate("log.savedPreferences") + " " + filePath;
             appendMessage(message);
         }
         // Reagisce agli eventi PREFERENCES_CANCELLED
         else if (event.getType() == EventType.PREFERENCES_CANCELLED) {
-            String message = translations.translate("log.cancelledPreferences");
+            String message = translationController.translate("log.cancelledPreferences");
             appendMessage(message);
         }
     }

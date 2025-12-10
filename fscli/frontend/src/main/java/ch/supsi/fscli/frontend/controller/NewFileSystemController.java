@@ -6,18 +6,30 @@ import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
 import ch.supsi.fscli.frontend.view.OutputViewFxml;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
+@Singleton
 public class NewFileSystemController {
 
-    private static NewFileSystemController myself;
+    private final FileSystemModel fileSystemModel;
+    private final OutputViewFxml outputView;
+    private final LogViewFxml logView;
+    private final CommandLineViewFxml commandLineView;
+    private final FeedbackController feedbackController;
 
-    private NewFileSystemController() {}
-
-    public static NewFileSystemController getInstance() {
-        if (myself == null) {
-            myself = new NewFileSystemController();
-        }
-        return myself;
+    @Inject
+    public NewFileSystemController(
+            FileSystemModel fileSystemModel,
+            OutputViewFxml outputView,
+            LogViewFxml logView,
+            CommandLineViewFxml commandLineView,
+            FeedbackController feedbackController) {
+        this.fileSystemModel = fileSystemModel;
+        this.outputView = outputView;
+        this.logView = logView;
+        this.commandLineView = commandLineView;
+        this.feedbackController = feedbackController;
     }
 
     /**
@@ -27,11 +39,10 @@ public class NewFileSystemController {
      * @param model - il model da resettare
      */
     public void handleNew(AbstractModel model) {
-        // Resetta il filesystem
+        // Resetta il filesystem (backend still uses Singleton)
         FileSystem.getInstance().reset();
 
         // Resetta il percorso del file corrente (nuovo filesystem non salvato)
-        FileSystemModel fileSystemModel = FileSystemModel.getInstance();
         fileSystemModel.setCurrentFilePath(null);
 
         // Resetta il flag delle modifiche non salvate
@@ -40,15 +51,13 @@ public class NewFileSystemController {
         }
 
         // Pulisce output e log dai messaggi placeholder
-        OutputViewFxml.getInstance().clear();
-        LogViewFxml.getInstance().clear();
+        outputView.clear();
+        logView.clear();
 
         // Abilita i componenti di input
-        CommandLineViewFxml commandLineView = CommandLineViewFxml.getInstance();
         commandLineView.enableInputComponents();
 
         // Log dell'operazione
-        FeedbackController feedbackController = FeedbackController.getInstance();
         feedbackController.appendLocalizedMessage("log.newFileSystem");
     }
 }

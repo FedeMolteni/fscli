@@ -2,27 +2,22 @@ package ch.supsi.fscli.frontend.model;
 
 import ch.supsi.fscli.backend.application.commands.CommandController;
 import ch.supsi.fscli.frontend.observer.EventType;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
+@Singleton
 public class FileSystemModel extends AbstractModel {
-
-    private static FileSystemModel myself;
 
     private final CommandController commandController;
 
     // Percorso del file corrente del filesystem (null se nuovo filesystem non salvato)
     private String currentFilePath;
 
-    private FileSystemModel() {
+    @Inject
+    public FileSystemModel() {
+        // Backend CommandController still uses Singleton pattern (not refactored)
         commandController = CommandController.getInstance();
         currentFilePath = null;
-    }
-
-    public static FileSystemModel getInstance() {
-        if (myself == null) {
-            myself = new FileSystemModel();
-        }
-
-        return myself;
     }
 
     /**

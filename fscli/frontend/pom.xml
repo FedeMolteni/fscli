@@ -38,6 +38,13 @@
             <version>17.0.15</version>
         </dependency>
 
+        <!-- Dependency Injection -->
+        <dependency>
+            <groupId>com.google.inject</groupId>
+            <artifactId>guice</artifactId>
+            <version>7.0.0</version>
+        </dependency>
+
         <!-- TEST SCOPE  -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

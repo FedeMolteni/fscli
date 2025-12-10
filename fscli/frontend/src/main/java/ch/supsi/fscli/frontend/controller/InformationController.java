@@ -2,21 +2,16 @@ package ch.supsi.fscli.frontend.controller;
 
 
 import ch.supsi.fscli.frontend.model.InformationModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
+@Singleton
 public class InformationController {
-    private static InformationController myself;
     private final InformationModel informationModel;
 
-    protected InformationController(){
-        informationModel = InformationModel.getInstance();
-    }
-
-    public static InformationController getInstance() {
-        if (myself == null) {
-            myself = new InformationController();
-        }
-
-        return myself;
+    @Inject
+    public InformationController(InformationModel informationModel){
+        this.informationModel = informationModel;
     }
 
     public String getBackendVersion(){

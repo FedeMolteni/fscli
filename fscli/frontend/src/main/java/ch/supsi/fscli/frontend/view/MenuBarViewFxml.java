@@ -9,25 +9,25 @@ import ch.supsi.fscli.frontend.controller.NewFileSystemController;
 import ch.supsi.fscli.frontend.controller.OpenFileSystemController;
 import ch.supsi.fscli.frontend.controller.SaveFileSystemController;
 import ch.supsi.fscli.frontend.model.AbstractModel;
-import ch.supsi.fscli.frontend.view.LogViewFxml;
+import com.google.inject.Inject;
+import com.google.inject.Provider;
+import com.google.inject.Singleton;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.Locale;
-import java.util.ResourceBundle;
-
+@Singleton
 public class MenuBarViewFxml implements ControlledFxView {
 
-    private static MenuBarViewFxml myself;
-
-    //private FileSystemController fileSystemController;
     private AbstractModel filesystemModel;
-    private static final PreferencesController preferencesController = PreferencesController.getInstance();
-    private final FeedbackController feedbackController = FeedbackController.getInstance();
+    private final FeedbackController feedbackController;
+    private final QuitController quitController;
+    private final NewFileSystemController newFileSystemController;
+    private final OpenFileSystemController openFileSystemController;
+    private final SaveFileSystemController saveFileSystemController;
+    private final Provider<PreferencesViewFxml> preferencesViewProvider;
+    private final Provider<AboutView> aboutViewProvider;
+    private final Provider<HelpView> helpViewProvider;
 
     @FXML
     private MenuBar menuBar;
@@ -56,15 +56,26 @@ public class MenuBarViewFxml implements ControlledFxView {
     @FXML
     private MenuItem helpMenuItem;
 
-    private MenuBarViewFxml() {}
-
-    public static MenuBarViewFxml getInstance() {
-        if (myself == null) {
-            myself = new MenuBarViewFxml();
-            FxmlViewLoader.getInstance().load(myself, "/menubar.fxml");
-        }
-
-        return myself;
+    @Inject
+    public MenuBarViewFxml(
+            FxmlViewLoader fxmlViewLoader,
+            FeedbackController feedbackController,
+            QuitController quitController,
+            NewFileSystemController newFileSystemController,
+            OpenFileSystemController openFileSystemController,
+            SaveFileSystemController saveFileSystemController,
+            Provider<PreferencesViewFxml> preferencesViewProvider,
+            Provider<AboutView> aboutViewProvider,
+            Provider<HelpView> helpViewProvider) {
+        this.feedbackController = feedbackController;
+        this.quitController = quitController;
+        this.newFileSystemController = newFileSystemController;
+        this.openFileSystemController = openFileSystemController;
+        this.saveFileSystemController = saveFileSystemController;
+        this.preferencesViewProvider = preferencesViewProvider;
+        this.aboutViewProvider = aboutViewProvider;
+        this.helpViewProvider = helpViewProvider;
+        fxmlViewLoader.load(this, "/menubar.fxml");
     }
 
     @Override
@@ -79,50 +90,45 @@ public class MenuBarViewFxml implements ControlledFxView {
 
         // new
         newMenuItem.setOnAction(event -> {
-            NewFileSystemController newController = NewFileSystemController.getInstance();
-            newController.handleNew(filesystemModel);
+            newFileSystemController.handleNew(filesystemModel);
         });
 
         // open
         openMenuItem.setOnAction(event -> {
-            OpenFileSystemController openController = OpenFileSystemController.getInstance();
-            openController.handleOpen(filesystemModel);
+            openFileSystemController.handleOpen(filesystemModel);
         });
 
         // save
         saveMenuItem.setOnAction(event -> {
-            SaveFileSystemController saveController = SaveFileSystemController.getInstance();
-            saveController.handleSave();
+            saveFileSystemController.handleSave();
         });
 
         // saveAs
         saveAsMenuItem.setOnAction(event -> {
-            SaveFileSystemController saveController = SaveFileSystemController.getInstance();
-            saveController.handleSaveAs();
+            saveFileSystemController.handleSaveAs();
         });
 
         // quit
         this.quitMenuItem.setOnAction(event -> {
-            QuitController quitController = QuitController.getInstance();
             quitController.handleQuit(filesystemModel);
         });
 
         // about
         aboutMenuItem.setOnAction(event -> {
-            AboutView aboutView = new AboutView();
+            AboutView aboutView = aboutViewProvider.get();
             aboutView.showAboutDialog();
         });
 
         // preferences
         preferencesMenuItem.setOnAction(event -> {
             feedbackController.appendLocalizedMessage("log.openedPreferences");
-            PreferencesViewFxml preferencesDialog = new PreferencesViewFxml();
+            PreferencesViewFxml preferencesDialog = preferencesViewProvider.get();
             preferencesDialog.showDialog();
         });
 
         // help
         helpMenuItem.setOnAction(event -> {
-            HelpView helpView = new HelpView();
+            HelpView helpView = helpViewProvider.get();
             helpView.showHelpDialog();
         });
 
