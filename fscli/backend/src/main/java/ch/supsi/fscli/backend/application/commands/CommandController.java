@@ -3,6 +3,7 @@ package ch.supsi.fscli.backend.application.commands;
 import ch.supsi.fscli.backend.business.commands.CommandModel;
 import ch.supsi.fscli.backend.business.commands.ICommand;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+import ch.supsi.fscli.backend.application.translations.TranslationsController;
 
 import java.util.Arrays;
 
@@ -13,15 +14,17 @@ public final class CommandController {
     private final FileSystem fileSystem;
 
     private final CommandBusinessInterface commandModel;
+    private final TranslationsController translationsController;
 
-    private CommandController() {
-        commandModel = CommandModel.getInstance();
-        fileSystem = FileSystem.getInstance();
+    private CommandController(TranslationsController translationsController) {
+        this.translationsController = translationsController;
+        this.commandModel = CommandModel.getInstance();
+        this.fileSystem = FileSystem.getInstance();
     }
 
     public static CommandController getInstance() {
         if (myself == null) {
-            myself = new CommandController();
+            myself = new CommandController(TranslationsController.getInstance());
         }
 
         return myself;
@@ -39,7 +42,9 @@ public final class CommandController {
 
         ICommand cmd = interpret(in);
         if (cmd == null) {
-            return in.split(" ")[0] + ": command not found";
+            String unknown = in.split(" ")[0];
+            return translationsController.translate("command.error.notFound")
+                    .replace("%s", unknown);
         }
 
         return cmd.execute(fileSystem);
