@@ -117,29 +117,18 @@ class RemoveCommandTest {
     }
 
     @Test
-    void executeSupportsWildcardPattern() {
+    void rejectsUnsupportedWildcardPattern() {
         DirectoryNode root = fs.getCurrentDirectory();
         fs.createFile(root, "file1.txt");
-        fs.createFile(root, "file2.txt");
-        fs.createFile(root, "note.md");
 
+        // *.txt is NOT supported (only * is)
         command.setArgs(new String[] {"*.txt"});
         String result = command.execute(fs);
 
-        assertEquals("", result, "Should complete without errors");
-        assertNull(root.getChildId("file1.txt"), "First .txt file should be removed");
-        assertNull(root.getChildId("file2.txt"), "Second .txt file should be removed");
-        assertNotNull(root.getChildId("note.md"), ".md file should remain");
-    }
-
-    @Test
-    void executeReturnsErrorForWildcardWithNoMatches() {
-        command.setArgs(new String[] {"*.nonexistent"});
-
-        String result = command.execute(fs);
-
+        // No matches, returns error
         assertFalse(result.isEmpty(), "Should return error message");
         assertTrue(result.contains("rm:"), "Error should start with rm:");
-        assertTrue(result.contains("*.nonexistent"), "Error should mention the pattern");
+        assertTrue(result.contains("*.txt"), "Error should mention the pattern");
+        assertNotNull(root.getChildId("file1.txt"), "File should remain");
     }
 }

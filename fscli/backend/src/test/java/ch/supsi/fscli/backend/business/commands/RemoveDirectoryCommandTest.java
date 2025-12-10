@@ -129,19 +129,19 @@ class RemoveDirectoryCommandTest {
     }
 
     @Test
-    void supportsWildcardPatternToRemoveMatchingDirectories() {
+    void supportsWildcardToRemoveAllEmptyDirectories() {
         DirectoryNode root = fs.getCurrentDirectory();
         fs.createDirectory(root, "tmp1");
         fs.createDirectory(root, "tmp2");
         fs.createDirectory(root, "keep");
 
-        command.setArgs(new String[] {"tmp*"});
+        command.setArgs(new String[] {"*"});
         String result = command.execute(fs);
 
         assertEquals("", result, "Should complete without errors");
         assertNull(root.getChildId("tmp1"));
         assertNull(root.getChildId("tmp2"));
-        assertNotNull(root.getChildId("keep"));
+        assertNull(root.getChildId("keep"));
     }
 
     @Test
@@ -150,7 +150,7 @@ class RemoveDirectoryCommandTest {
         DirectoryNode dir = fs.createDirectory(root, "temp1");
         fs.createFile(dir, "file.txt");
 
-        command.setArgs(new String[] {"temp*"});
+        command.setArgs(new String[] {"*"});
         String result = command.execute(fs);
 
         assertFalse(result.isEmpty(), "Should return error");
@@ -163,7 +163,7 @@ class RemoveDirectoryCommandTest {
         DirectoryNode root = fs.getCurrentDirectory();
         fs.createFile(root, "file.txt");
 
-        command.setArgs(new String[] {"*.txt"});
+        command.setArgs(new String[] {"*"});
         String result = command.execute(fs);
 
         assertFalse(result.isEmpty(), "Should return error");
@@ -172,12 +172,17 @@ class RemoveDirectoryCommandTest {
     }
 
     @Test
-    void errorsWhenWildcardHasNoMatches() {
-        command.setArgs(new String[] {"*.nonexistent"});
+    void rejectsUnsupportedWildcardPattern() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createDirectory(root, "tmp1");
+
+        // tmp* is NOT supported (only * is)
+        command.setArgs(new String[] {"tmp*"});
         String result = command.execute(fs);
 
         assertFalse(result.isEmpty(), "Should return error");
         assertTrue(result.contains("rmdir:"), "Error should start with rmdir:");
-        assertTrue(result.contains("*.nonexistent"), "Error should mention pattern");
+        assertTrue(result.contains("tmp*"), "Error should mention pattern");
+        assertNotNull(root.getChildId("tmp1"), "Directory should remain");
     }
 }

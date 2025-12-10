@@ -73,7 +73,7 @@ public final class ListCommand implements ICommand {
                     INode node = match.getNode();
                     String displayName = match.getMatchedPath();
 
-                    if (!(node.getType().equals(NodeType.DIRECTORY))) {
+                    if (!(node instanceof DirectoryNode)) {
                         // È un file: stampalo (con inode se richiesto)
                         if (showInode) {
                             out.append(node.getId()).append(" ");

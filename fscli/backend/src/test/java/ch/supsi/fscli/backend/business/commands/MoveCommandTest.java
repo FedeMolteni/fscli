@@ -150,35 +150,41 @@ class MoveCommandTest {
     }
 
     @Test
-    void supportsWildcardPatternToMoveMatchingFiles() {
+    void supportsWildcardToMoveAllFiles() {
         DirectoryNode root = fs.getCurrentDirectory();
         DirectoryNode dest = fs.createDirectory(root, "dest");
-        fs.createFile(root, "file1.txt");
-        fs.createFile(root, "file2.txt");
-        fs.createFile(root, "note.md");
+        DirectoryNode src = fs.createDirectory(root, "src");
+        fs.createFile(src, "file1.txt");
+        fs.createFile(src, "file2.txt");
+        fs.createFile(src, "note.md");
 
-        command.setArgs(new String[] {"*.txt", "dest"});
+        fs.setCurrentDirectory(src);
+        command.setArgs(new String[] {"*", "../dest"});
         String result = command.execute(fs);
 
-        assertEquals("", result, "Should move all .txt files");
-        assertNull(root.getChildId("file1.txt"));
-        assertNull(root.getChildId("file2.txt"));
-        assertNotNull(root.getChildId("note.md"), ".md file should remain");
+        assertEquals("", result, "Should move all files");
+        assertNull(src.getChildId("file1.txt"));
+        assertNull(src.getChildId("file2.txt"));
+        assertNull(src.getChildId("note.md"));
         assertNotNull(dest.getChildId("file1.txt"));
         assertNotNull(dest.getChildId("file2.txt"));
+        assertNotNull(dest.getChildId("note.md"));
     }
 
     @Test
-    void errorsWhenWildcardHasNoMatches() {
+    void rejectsUnsupportedWildcardPattern() {
         DirectoryNode root = fs.getCurrentDirectory();
         fs.createDirectory(root, "dest");
+        fs.createFile(root, "file1.txt");
 
-        command.setArgs(new String[] {"*.nonexistent", "dest"});
+        // *.txt is NOT supported (only * is)
+        command.setArgs(new String[] {"*.txt", "dest"});
         String result = command.execute(fs);
 
         assertFalse(result.isEmpty(), "Should return error");
         assertTrue(result.contains("mv:"), "Error should start with mv:");
-        assertTrue(result.contains("*.nonexistent"), "Error should mention pattern");
+        assertTrue(result.contains("*.txt"), "Error should mention pattern");
+        assertNotNull(root.getChildId("file1.txt"), "File should remain");
     }
 
     @Test
@@ -188,7 +194,7 @@ class MoveCommandTest {
         fs.createFile(root, "file2.txt");
         fs.createFile(root, "dest.txt");
 
-        command.setArgs(new String[] {"*.txt", "dest.txt"});
+        command.setArgs(new String[] {"*", "dest.txt"});
         String result = command.execute(fs);
 
         assertFalse(result.isEmpty(), "Should return error");
@@ -196,21 +202,24 @@ class MoveCommandTest {
     }
 
     @Test
-    void movesDirectoriesMatchingWildcard() {
+    void movesAllDirectoriesAndFilesWithWildcard() {
         DirectoryNode root = fs.getCurrentDirectory();
-        DirectoryNode dest = fs.createDirectory(root, "archive");
-        DirectoryNode dir1 = fs.createDirectory(root, "tmp1");
-        DirectoryNode dir2 = fs.createDirectory(root, "tmp2");
-        fs.createDirectory(root, "keep");
+        DirectoryNode archive = fs.createDirectory(root, "archive");
+        DirectoryNode src = fs.createDirectory(root, "src");
+        DirectoryNode dir1 = fs.createDirectory(src, "tmp1");
+        DirectoryNode dir2 = fs.createDirectory(src, "tmp2");
+        fs.createFile(src, "keep.txt");
 
-        command.setArgs(new String[] {"tmp*", "archive"});
+        fs.setCurrentDirectory(src);
+        command.setArgs(new String[] {"*", "../archive"});
         String result = command.execute(fs);
 
-        assertEquals("", result, "Should move matching directories");
-        assertNull(root.getChildId("tmp1"));
-        assertNull(root.getChildId("tmp2"));
-        assertNotNull(root.getChildId("keep"));
-        assertNotNull(dest.getChildId("tmp1"));
-        assertNotNull(dest.getChildId("tmp2"));
+        assertEquals("", result, "Should move all entries");
+        assertNull(src.getChildId("tmp1"));
+        assertNull(src.getChildId("tmp2"));
+        assertNull(src.getChildId("keep.txt"));
+        assertNotNull(archive.getChildId("tmp1"));
+        assertNotNull(archive.getChildId("tmp2"));
+        assertNotNull(archive.getChildId("keep.txt"));
     }
 }
