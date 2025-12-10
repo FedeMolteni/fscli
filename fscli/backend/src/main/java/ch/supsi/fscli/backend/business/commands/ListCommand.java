@@ -1,9 +1,8 @@
 package ch.supsi.fscli.backend.business.commands;
 
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
-import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
-import ch.supsi.fscli.backend.business.filesystem.FileSystem;
-import ch.supsi.fscli.backend.business.filesystem.INode;
+import ch.supsi.fscli.backend.business.filesystem.*;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -58,36 +57,55 @@ public final class ListCommand implements ICommand {
         if (paths.isEmpty()) {
             appendChildren(fs.getCurrentDirectory(), out, fs, showInode);
         } else {
-            // 3. Itera sui percorsi specificati
-            for (String rawPath : paths) {
-                INode node = fs.resolvePath(rawPath);
+            // 3. Itera sui percorsi specificati (con supporto wildcard)
+            List<String> allMatchedPaths = new ArrayList<>();
 
-                // Gestione errori o file singoli
-                if (!(node instanceof DirectoryNode)) {
-                    if (node == null) {
-                        out.append(String.format(translationsController.translate("command.ls.error.cannotAccess"), rawPath));
-                        out.append("\n");
-                    } else {
+            for (String rawPath : paths) {
+                List<FileSystem.PathMatch> matches = fs.resolvePathWithWildcards(rawPath);
+
+                if (matches.isEmpty()) {
+                    out.append(String.format(translationsController.translate("command.ls.error.cannotAccess"), rawPath));
+                    out.append("\n");
+                    continue;
+                }
+
+                for (FileSystem.PathMatch match : matches) {
+                    INode node = match.getNode();
+                    String displayName = match.getMatchedPath();
+
+                    if (!(node instanceof DirectoryNode)) {
                         // È un file: stampalo (con inode se richiesto)
                         if (showInode) {
                             out.append(node.getId()).append(" ");
                         }
-                        out.append(rawPath).append("\n");
+                        out.append(displayName).append("\n");
+                    } else {
+                        // È una directory: raccogliamola per stamparla dopo
+                        allMatchedPaths.add(displayName);
                     }
+                }
+            }
+
+            // 4. Stampa le directory matchate
+            for (int i = 0; i < allMatchedPaths.size(); i++) {
+                String dirPath = allMatchedPaths.get(i);
+                INode node = fs.resolvePath(dirPath);
+
+                if (!(node instanceof DirectoryNode)) {
                     continue;
                 }
 
                 DirectoryNode dir = (DirectoryNode) node;
 
-                // Se l'utente ha chiesto più percorsi, stampa l'intestazione (es. "docs:")
-                if (paths.size() > 1) {
-                    out.append(rawPath).append(":\n");
+                // Se ci sono più directory o path, stampa l'intestazione
+                if (paths.size() > 1 || allMatchedPaths.size() > 1) {
+                    out.append(dirPath).append(":\n");
                 }
 
                 appendChildren(dir, out, fs, showInode);
 
                 // Aggiunge una riga vuota tra una cartella e l'altra per leggibilità
-                if (paths.size() > 1) {
+                if (i < allMatchedPaths.size() - 1) {
                     out.append("\n");
                 }
             }
@@ -113,12 +131,18 @@ public final class ListCommand implements ICommand {
                     Integer childId = dir.getChildId(filename);
                     INode child = childId != null ? fs.getInode(childId) : null;
                     String suffix = (child instanceof DirectoryNode) ? "/" : "";
+                    String displayName = filename + suffix;
+
+                    if (child instanceof LinkNode) {
+                        String target = ((LinkNode) child).getTargetPath();
+                        displayName = filename + " -> " + target;
+                    }
 
                     if (showInode && childId != null) {
                         sb.append(childId).append(" ");
                     }
 
-                    sb.append(filename).append(suffix).append("  ");
+                    sb.append(displayName).append("  ");
                 });
         sb.append("\n");
     }

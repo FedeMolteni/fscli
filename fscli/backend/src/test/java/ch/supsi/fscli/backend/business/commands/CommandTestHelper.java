@@ -61,6 +61,17 @@ public class CommandTestHelper {
         translations.put("command.mkdir.error.noSuchFileOrDirectory", "mkdir: cannot create directory '%s': No such file or directory");
         translations.put("command.mkdir.error.fileExists", "mkdir: cannot create directory '%s': File exists");
 
+        // rmdir command
+        translations.put("command.rmdir.synopsis", "rmdir <dir>... - remove empty directories");
+        translations.put("command.rmdir.error.noSuchFileOrDirectory", "rmdir: failed to remove '%s': No such file or directory");
+        translations.put("command.rmdir.error.notADirectory", "rmdir: failed to remove '%s': Not a directory");
+        translations.put("command.rmdir.error.directoryNotEmpty", "rmdir: failed to remove '%s': Directory not empty");
+
+        // rm command
+        translations.put("command.rm.synopsis", "rm <file>... - remove files");
+        translations.put("command.rm.error.noSuchFileOrDirectory", "rm: cannot remove '%s': No such file or directory");
+        translations.put("command.rm.error.isADirectory", "rm: cannot remove '%s': Is a directory");
+
         // mv command
         translations.put("command.mv.synopsis", "mv <source> <destination> - move a file/directory to a new file/directory");
         translations.put("command.mv.error.cannotStat", "mv: cannot stat '%s': No such file or directory");
@@ -86,6 +97,13 @@ public class CommandTestHelper {
         // hello command
         translations.put("command.hello.synopsis", "hello - print a greeting");
         translations.put("command.hello.message", "Hello World!");
+
+        // ln command
+        translations.put("command.ln.synopsis", "ln [-s] <target> <link_name> - create hard or soft links");
+        translations.put("command.ln.error.noSuchFileOrDirectory", "ln: failed to access '%s': No such file or directory");
+        translations.put("command.ln.error.invalidPath", "ln: failed to create link '%s': Invalid path");
+        translations.put("command.ln.error.linkExists", "ln: failed to create link '%s': File exists");
+        translations.put("command.ln.error.hardLinkDirectory", "ln: hard link not allowed for directory '%s'");
 
         return translations;
     }

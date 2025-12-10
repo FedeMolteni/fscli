@@ -100,4 +100,49 @@ class TouchCommandTest {
         assertNotNull(((DirectoryNode) fs.resolvePath("/docs")).getChildId("readme.md"));
         assertNull(root.getChildId("missing"));
     }
+
+    @Test
+    void supportsWildcardNoOpForExistingFiles() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file1.txt");
+        fs.createFile(root, "file2.txt");
+
+        command.setArgs(new String[] {"*"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should complete without errors");
+        // Files already exist, so touch is a no-op
+        assertNotNull(root.getChildId("file1.txt"));
+        assertNotNull(root.getChildId("file2.txt"));
+    }
+
+    @Test
+    void treatsUnsupportedWildcardPatternAsLiteralFilename() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file1.txt");
+
+        // *.txt is NOT supported (only * is)
+        command.setArgs(new String[] {"*.txt"});
+        String result = command.execute(fs);
+
+        // No wildcard matches, so it creates "*.txt" as a literal filename
+        assertEquals("", result, "Should succeed creating literal filename");
+        assertNotNull(root.getChildId("*.txt"), "Should create file named '*.txt'");
+        assertNotNull(root.getChildId("file1.txt"), "Original file should remain");
+    }
+
+    @Test
+    void supportsWildcardWithMixedArguments() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "existing.txt");
+
+        command.setArgs(new String[] {"*", "newfile.txt"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should complete without errors");
+        // Wildcard matches existing.txt: no-op
+        assertNotNull(root.getChildId("existing.txt"));
+        // New file created
+        assertNotNull(root.getChildId("newfile.txt"));
+    }
 }
