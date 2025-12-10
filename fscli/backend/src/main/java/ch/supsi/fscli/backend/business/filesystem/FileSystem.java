@@ -137,6 +137,24 @@ public class FileSystem {
         target.incrementLinkCount();
     }
 
+    /**
+     * Creates a symbolic link node and attaches it to the provided parent directory.
+     *
+     * @param parent the directory that will contain the link entry
+     * @param name name of the link to create
+     * @param targetPath the path the link should point to (stored as-is)
+     * @return the created LinkNode
+     */
+    public LinkNode createLink(DirectoryNode parent, String name, String targetPath) {
+        int newId = generateId();
+        LinkNode linkNode = new LinkNode(newId, targetPath);
+
+        inodes.put(newId, linkNode);
+        linkNode(parent, name, linkNode);
+
+        return linkNode;
+    }
+
     // Small helper class for commands that need to create a node
     public static class ResolvedPath {
         private final DirectoryNode parent;

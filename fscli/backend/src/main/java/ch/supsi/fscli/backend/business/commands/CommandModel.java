@@ -26,7 +26,7 @@ public final class CommandModel implements CommandBusinessInterface {
         commands.put("help", HelpCommand.class);
         commands.put("mv", MoveCommand.class);
         commands.put("rmdir", RemoveDirectoryCommand.class);
-        // ln
+        commands.put("ln", LnCommand.class);
         // rm
     }
 

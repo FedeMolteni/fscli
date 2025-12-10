@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import ch.supsi.fscli.backend.business.filesystem.LinkNode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -113,12 +114,18 @@ public final class ListCommand implements ICommand {
                     Integer childId = dir.getChildId(filename);
                     INode child = childId != null ? fs.getInode(childId) : null;
                     String suffix = (child instanceof DirectoryNode) ? "/" : "";
+                    String displayName = filename + suffix;
+
+                    if (child instanceof LinkNode) {
+                        String target = ((LinkNode) child).getTargetPath();
+                        displayName = filename + " -> " + target;
+                    }
 
                     if (showInode && childId != null) {
                         sb.append(childId).append(" ");
                     }
 
-                    sb.append(filename).append(suffix).append("  ");
+                    sb.append(displayName).append("  ");
                 });
         sb.append("\n");
     }

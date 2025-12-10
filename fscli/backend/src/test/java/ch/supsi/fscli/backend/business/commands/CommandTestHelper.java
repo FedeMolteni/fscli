@@ -93,6 +93,13 @@ public class CommandTestHelper {
         translations.put("command.hello.synopsis", "hello - print a greeting");
         translations.put("command.hello.message", "Hello World!");
 
+        // ln command
+        translations.put("command.ln.synopsis", "ln [-s] <target> <link_name> - create hard or soft links");
+        translations.put("command.ln.error.noSuchFileOrDirectory", "ln: failed to access '%s': No such file or directory");
+        translations.put("command.ln.error.invalidPath", "ln: failed to create link '%s': Invalid path");
+        translations.put("command.ln.error.linkExists", "ln: failed to create link '%s': File exists");
+        translations.put("command.ln.error.hardLinkDirectory", "ln: hard link not allowed for directory '%s'");
+
         return translations;
     }
 
