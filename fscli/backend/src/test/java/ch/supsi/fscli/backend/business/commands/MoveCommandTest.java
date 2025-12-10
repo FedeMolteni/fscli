@@ -148,4 +148,69 @@ class MoveCommandTest {
         assertNotNull(dest.getChildId("a.txt"));
         assertNotNull(dest.getChildId("b.txt"));
     }
+
+    @Test
+    void supportsWildcardPatternToMoveMatchingFiles() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        DirectoryNode dest = fs.createDirectory(root, "dest");
+        fs.createFile(root, "file1.txt");
+        fs.createFile(root, "file2.txt");
+        fs.createFile(root, "note.md");
+
+        command.setArgs(new String[] {"*.txt", "dest"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should move all .txt files");
+        assertNull(root.getChildId("file1.txt"));
+        assertNull(root.getChildId("file2.txt"));
+        assertNotNull(root.getChildId("note.md"), ".md file should remain");
+        assertNotNull(dest.getChildId("file1.txt"));
+        assertNotNull(dest.getChildId("file2.txt"));
+    }
+
+    @Test
+    void errorsWhenWildcardHasNoMatches() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createDirectory(root, "dest");
+
+        command.setArgs(new String[] {"*.nonexistent", "dest"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error");
+        assertTrue(result.contains("mv:"), "Error should start with mv:");
+        assertTrue(result.contains("*.nonexistent"), "Error should mention pattern");
+    }
+
+    @Test
+    void errorsWhenMovingMultipleFilesToNonDirectory() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file1.txt");
+        fs.createFile(root, "file2.txt");
+        fs.createFile(root, "dest.txt");
+
+        command.setArgs(new String[] {"*.txt", "dest.txt"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error");
+        assertTrue(result.contains("mv:"), "Error should start with mv:");
+    }
+
+    @Test
+    void movesDirectoriesMatchingWildcard() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        DirectoryNode dest = fs.createDirectory(root, "archive");
+        DirectoryNode dir1 = fs.createDirectory(root, "tmp1");
+        DirectoryNode dir2 = fs.createDirectory(root, "tmp2");
+        fs.createDirectory(root, "keep");
+
+        command.setArgs(new String[] {"tmp*", "archive"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should move matching directories");
+        assertNull(root.getChildId("tmp1"));
+        assertNull(root.getChildId("tmp2"));
+        assertNotNull(root.getChildId("keep"));
+        assertNotNull(dest.getChildId("tmp1"));
+        assertNotNull(dest.getChildId("tmp2"));
+    }
 }

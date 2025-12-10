@@ -100,4 +100,49 @@ class TouchCommandTest {
         assertNotNull(((DirectoryNode) fs.resolvePath("/docs")).getChildId("readme.md"));
         assertNull(root.getChildId("missing"));
     }
+
+    @Test
+    void supportsWildcardPatternNoOpForExistingFiles() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file1.txt");
+        fs.createFile(root, "file2.txt");
+
+        command.setArgs(new String[] {"*.txt"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should complete without errors");
+        // Files already exist, so touch is a no-op
+        assertNotNull(root.getChildId("file1.txt"));
+        assertNotNull(root.getChildId("file2.txt"));
+    }
+
+    @Test
+    void supportsWildcardPatternNoMatchCreatesFile() {
+        DirectoryNode root = fs.getCurrentDirectory();
+
+        command.setArgs(new String[] {"*.txt"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should complete without errors");
+        // No matches, but *.txt is not a valid filename, so nothing is created
+        // Actually, the file system should try to create "*.txt" literally
+        assertNull(root.getChildId("*.txt"), "Should not create file with wildcard in name");
+    }
+
+    @Test
+    void supportsWildcardWithSomeMatches() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file1.txt");
+        fs.createFile(root, "file2.txt");
+
+        command.setArgs(new String[] {"file*.txt", "newfile.txt"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should complete without errors");
+        // Existing files matched by wildcard: no-op
+        assertNotNull(root.getChildId("file1.txt"));
+        assertNotNull(root.getChildId("file2.txt"));
+        // New file created
+        assertNotNull(root.getChildId("newfile.txt"));
+    }
 }

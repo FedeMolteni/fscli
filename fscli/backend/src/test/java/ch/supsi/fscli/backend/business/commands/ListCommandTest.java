@@ -112,4 +112,78 @@ class ListCommandTest {
         assertTrue(outputWrong.contains("ls:"), "Should return error for missing path '-i'");
         assertTrue(outputWrong.contains("-i"), "Error should mention '-i' path");
     }
+
+    @Test
+    void supportsWildcardToListMatchingFiles() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file1.txt");
+        fs.createFile(root, "file2.txt");
+        fs.createFile(root, "note.md");
+
+        command.setArgs(new String[] {"*.txt"});
+        String output = command.execute(fs);
+
+        assertTrue(output.contains("file1.txt"), "Should list file1.txt");
+        assertTrue(output.contains("file2.txt"), "Should list file2.txt");
+        assertFalse(output.contains("note.md"), "Should NOT list note.md");
+    }
+
+    @Test
+    void supportsWildcardToListMatchingDirectories() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        DirectoryNode dir1 = fs.createDirectory(root, "docs");
+        DirectoryNode dir2 = fs.createDirectory(root, "downloads");
+        fs.createFile(root, "file.txt");
+        fs.createFile(dir1, "readme.md");
+        fs.createFile(dir2, "data.dat");
+
+        command.setArgs(new String[] {"d*"});
+        String output = command.execute(fs);
+
+        // Should show contents of matching directories
+        assertTrue(output.contains("docs:") || output.contains("downloads:"), "Should show directory headers");
+        assertTrue(output.contains("readme.md"), "Should list contents of docs");
+        assertTrue(output.contains("data.dat"), "Should list contents of downloads");
+        assertFalse(output.contains("file.txt"), "Should NOT list non-matching file");
+    }
+
+    @Test
+    void supportsWildcardWithNoMatches() {
+        command.setArgs(new String[] {"*.nonexistent"});
+        String output = command.execute(fs);
+
+        assertFalse(output.isEmpty(), "Should return error message");
+        assertTrue(output.contains("ls:"), "Error should start with ls:");
+        assertTrue(output.contains("*.nonexistent"), "Error should mention the pattern");
+    }
+
+    @Test
+    void supportsWildcardWithInodeFlag() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        FileNode file1 = fs.createFile(root, "file1.txt");
+        FileNode file2 = fs.createFile(root, "file2.txt");
+
+        command.setArgs(new String[] {"-i", "*.txt"});
+        String output = command.execute(fs);
+
+        assertTrue(output.contains(String.valueOf(file1.getId())), "Should show inode of file1");
+        assertTrue(output.contains(String.valueOf(file2.getId())), "Should show inode of file2");
+        assertTrue(output.contains("file1.txt"), "Should list file1.txt");
+        assertTrue(output.contains("file2.txt"), "Should list file2.txt");
+    }
+
+    @Test
+    void supportsMultipleWildcardPatterns() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file1.txt");
+        fs.createFile(root, "file2.md");
+        fs.createFile(root, "note.doc");
+
+        command.setArgs(new String[] {"*.txt", "*.md"});
+        String output = command.execute(fs);
+
+        assertTrue(output.contains("file1.txt"), "Should list file1.txt");
+        assertTrue(output.contains("file2.md"), "Should list file2.md");
+        assertFalse(output.contains("note.doc"), "Should NOT list note.doc");
+    }
 }
