@@ -128,4 +128,24 @@ class MoveCommandTest {
         assertEquals("", result, "Moving to same path should succeed silently");
         assertEquals(file.getId(), root.getChildId("file.txt"));
     }
+
+    @Test
+    void movesAllEntriesWithWildcardIntoDirectory() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        DirectoryNode dest = fs.createDirectory(root, "dest");
+        DirectoryNode src = fs.createDirectory(root, "src");
+        fs.createFile(src, "a.txt");
+        fs.createFile(src, "b.txt");
+
+        fs.setCurrentDirectory(src);
+        command.setArgs(new String[] {"*", "../dest"});
+
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Wildcard move should succeed without errors");
+        assertNull(src.getChildId("a.txt"));
+        assertNull(src.getChildId("b.txt"));
+        assertNotNull(dest.getChildId("a.txt"));
+        assertNotNull(dest.getChildId("b.txt"));
+    }
 }

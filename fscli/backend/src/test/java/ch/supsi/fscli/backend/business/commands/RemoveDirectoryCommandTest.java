@@ -110,4 +110,21 @@ class RemoveDirectoryCommandTest {
         assertTrue(result.contains("busy"), "Should mention non-empty directory in errors");
         assertTrue(result.contains("missing"), "Should mention missing directory in errors");
     }
+
+    @Test
+    void executeSupportsWildcardToRemoveAllEmptyDirectories() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createDirectory(root, "tmp1");
+        fs.createDirectory(root, "tmp2");
+        DirectoryNode notEmpty = fs.createDirectory(root, "keep");
+        fs.createFile(notEmpty, "note.txt");
+
+        command.setArgs(new String[] {"*"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should warn about non-empty directory");
+        assertNull(root.getChildId("tmp1"), "First empty dir should be removed");
+        assertNull(root.getChildId("tmp2"), "Second empty dir should be removed");
+        assertNotNull(root.getChildId("keep"), "Non-empty directory should remain");
+    }
 }

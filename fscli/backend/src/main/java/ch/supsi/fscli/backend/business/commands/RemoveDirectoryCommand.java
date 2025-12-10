@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import java.util.List;
 
 /**
  * Implementation of the 'rmdir' command.
@@ -33,45 +34,47 @@ public final class RemoveDirectoryCommand implements ICommand {
         StringBuilder out = new StringBuilder();
 
         for (String rawPath : args) {
-            INode target = fs.resolvePath(rawPath);
-
-            if (target == null) {
+            List<FileSystem.PathMatch> matches = fs.resolvePathWithWildcards(rawPath);
+            if (matches.isEmpty()) {
                 out.append(String.format(translationsController.translate("command.rmdir.error.noSuchFileOrDirectory"), rawPath));
                 out.append("\n");
                 continue;
             }
 
-            if (!(target instanceof DirectoryNode)) {
-                out.append(String.format(translationsController.translate("command.rmdir.error.notADirectory"), rawPath));
-                out.append("\n");
-                continue;
+            for (FileSystem.PathMatch match : matches) {
+                INode target = match.getNode();
+                String displayName = match.getMatchedPath();
+
+                if (!(target instanceof DirectoryNode)) {
+                    out.append(String.format(translationsController.translate("command.rmdir.error.notADirectory"), displayName));
+                    out.append("\n");
+                    continue;
+                }
+
+                DirectoryNode dir = (DirectoryNode) target;
+                if (!isDirectoryEmpty(dir)) {
+                    out.append(String.format(translationsController.translate("command.rmdir.error.directoryNotEmpty"), displayName));
+                    out.append("\n");
+                    continue;
+                }
+
+                DirectoryNode parent = match.getParent();
+                String dirName = match.getName();
+                if (parent == null || dirName == null) {
+                    out.append(String.format(translationsController.translate("command.rmdir.error.noSuchFileOrDirectory"), displayName));
+                    out.append("\n");
+                    continue;
+                }
+
+                Integer childId = parent.getChildId(dirName);
+                if (childId == null) {
+                    out.append(String.format(translationsController.translate("command.rmdir.error.noSuchFileOrDirectory"), displayName));
+                    out.append("\n");
+                    continue;
+                }
+
+                fs.unlinkNode(parent, dirName);
             }
-
-            DirectoryNode dir = (DirectoryNode) target;
-            if (!isDirectoryEmpty(dir)) {
-                out.append(String.format(translationsController.translate("command.rmdir.error.directoryNotEmpty"), rawPath));
-                out.append("\n");
-                continue;
-            }
-
-            FileSystem.ResolvedPath rp = fs.resolveParentDirectory(rawPath);
-            if (rp == null) {
-                out.append(String.format(translationsController.translate("command.rmdir.error.noSuchFileOrDirectory"), rawPath));
-                out.append("\n");
-                continue;
-            }
-
-            DirectoryNode parent = rp.getParent();
-            String dirName = rp.getName();
-
-            Integer childId = parent.getChildId(dirName);
-            if (childId == null) {
-                out.append(String.format(translationsController.translate("command.rmdir.error.noSuchFileOrDirectory"), rawPath));
-                out.append("\n");
-                continue;
-            }
-
-            fs.unlinkNode(parent, dirName);
         }
 
         return out.toString();

@@ -1,7 +1,9 @@
 package ch.supsi.fscli.backend.business.filesystem;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class FileSystem {
@@ -175,6 +177,40 @@ public class FileSystem {
     }
 
     /**
+     * Represents a resolved path that may include wildcards.
+     * Stores the matched node along with its parent directory and entry name.
+     */
+    public static class PathMatch {
+        private final String matchedPath;
+        private final DirectoryNode parent;
+        private final String name;
+        private final INode node;
+
+        public PathMatch(String matchedPath, DirectoryNode parent, String name, INode node) {
+            this.matchedPath = matchedPath;
+            this.parent = parent;
+            this.name = name;
+            this.node = node;
+        }
+
+        public String getMatchedPath() {
+            return matchedPath;
+        }
+
+        public DirectoryNode getParent() {
+            return parent;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public INode getNode() {
+            return node;
+        }
+    }
+
+    /**
      * Resolves a path (absolute or relative) and returns the corresponding INode.
      * If the path is null or empty, it returns the current directory.
      * If the path does not exist, it returns null.
@@ -308,6 +344,127 @@ public class FileSystem {
         return new ResolvedPath(current, name);
     }
 
+    /**
+     * Resolves a path that may include the star wildcard.
+     * The star matches all entries inside the current directory segment.
+     *
+     * Examples:
+     * - "*" when in /tmp matches every entry in /tmp
+     * - "docs/*" matches every entry inside /docs
+     *
+     * Patterns like "*.txt" are NOT supported; the star must be the entire segment.
+     */
+    public List<PathMatch> resolvePathWithWildcards(String path) {
+        if (path == null || path.isEmpty()) {
+            return List.of();
+        }
+
+        boolean hasStar = Arrays.stream(path.split("/")).anyMatch(seg -> "*".equals(seg));
+        if (!hasStar) {
+            INode node = resolvePath(path);
+            if (node == null) {
+                return List.of();
+            }
+            ResolvedPath rp = resolveParentDirectory(path);
+            DirectoryNode parent = rp != null ? rp.getParent() : null;
+            String name = rp != null ? rp.getName() : path;
+            return List.of(new PathMatch(path, parent, name, node));
+        }
+
+        boolean isAbsolute = path.startsWith("/");
+        DirectoryNode start = isAbsolute ? getRootDirectory() : getCurrentDirectory();
+        String[] segments = Arrays.stream(path.split("/"))
+                .filter(s -> !s.isEmpty())
+                .toArray(String[]::new);
+
+        List<PathMatch> results = new ArrayList<>();
+        expandStar(start, null, segments, 0, new ArrayList<>(), results, isAbsolute);
+        return results;
+    }
+
+    private void expandStar(INode currentNode,
+                            DirectoryNode parent,
+                            String[] segments,
+                            int index,
+                            List<String> builtSegments,
+                            List<PathMatch> results,
+                            boolean absolute) {
+        if (index == segments.length) {
+            String name = builtSegments.isEmpty() ? null : builtSegments.get(builtSegments.size() - 1);
+            results.add(new PathMatch(buildPath(builtSegments, absolute), parent, name, currentNode));
+            return;
+        }
+
+        String segment = segments[index];
+
+        if (".".equals(segment)) {
+            expandStar(currentNode, parent, segments, index + 1, builtSegments, results, absolute);
+            return;
+        }
+
+        if ("..".equals(segment)) {
+            if (!(currentNode instanceof DirectoryNode)) {
+                return;
+            }
+            DirectoryNode dir = (DirectoryNode) currentNode;
+            Integer parentId = dir.getChildId("..");
+            if (parentId == null) {
+                return;
+            }
+            INode parentNode = inodes.get(parentId);
+            if (!(parentNode instanceof DirectoryNode)) {
+                return;
+            }
+            List<String> newBuilt = new ArrayList<>(builtSegments);
+            if (!newBuilt.isEmpty()) {
+                newBuilt.remove(newBuilt.size() - 1);
+            }
+            expandStar(parentNode, (DirectoryNode) parentNode, segments, index + 1, newBuilt, results, absolute);
+            return;
+        }
+
+        if (!(currentNode instanceof DirectoryNode)) {
+            return;
+        }
+        DirectoryNode dir = (DirectoryNode) currentNode;
+
+        if ("*".equals(segment)) {
+            for (String childName : dir.getChildren().keySet()) {
+                if (".".equals(childName) || "..".equals(childName)) {
+                    continue;
+                }
+                Integer childId = dir.getChildId(childName);
+                if (childId == null) {
+                    continue;
+                }
+                INode childNode = inodes.get(childId);
+                List<String> newBuilt = new ArrayList<>(builtSegments);
+                newBuilt.add(childName);
+                expandStar(childNode, dir, segments, index + 1, newBuilt, results, absolute);
+            }
+        } else if (segment.contains("*")) {
+            // Unsupported pattern such as "*.txt" -> no matches
+            return;
+        } else {
+            Integer childId = dir.getChildId(segment);
+            if (childId == null) {
+                return;
+            }
+            INode childNode = inodes.get(childId);
+            List<String> newBuilt = new ArrayList<>(builtSegments);
+            newBuilt.add(segment);
+            expandStar(childNode, dir, segments, index + 1, newBuilt, results, absolute);
+        }
+    }
+
+    private String buildPath(List<String> segments, boolean absolute) {
+        if (segments.isEmpty()) {
+            return absolute ? "/" : "";
+        }
+        String joined = String.join("/", segments);
+        return absolute ? "/" + joined : joined;
+    }
+    
     /**
      * Resets the filesystem to its initial empty state.
      * This is useful for testing and when loading a filesystem from persistence.
