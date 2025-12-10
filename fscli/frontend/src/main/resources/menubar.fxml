@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<MenuBar fx:id="menuBar" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <Menu fx:id="fileMenu" mnemonicParsing="false" text="%menu.file">
+        <MenuItem fx:id="newMenuItem" mnemonicParsing="false" disable="false" text="%menu.file.new"/>
+        <MenuItem fx:id="openMenuItem" mnemonicParsing="false" disable="false" text="%menu.file.open"/>
+        <SeparatorMenuItem fx:id="sep1" mnemonicParsing="false"/>
+        <MenuItem fx:id="saveMenuItem" mnemonicParsing="false" disable="false" text="%menu.file.save"/>
+        <MenuItem fx:id="saveAsMenuItem" mnemonicParsing="false" disable="false" text="%menu.file.saveAs"/>
+        <SeparatorMenuItem fx:id="sep2" mnemonicParsing="false"/>
+        <MenuItem fx:id="quitMenuItem" mnemonicParsing="false" disable="false" text="%menu.file.quit"/>
+    </Menu>
+    <Menu fx:id="editMenu" mnemonicParsing="false" text="%menu.edit">
+        <MenuItem fx:id="preferencesMenuItem" mnemonicParsing="false" disable="false" text="%menu.edit.preferences"/>
+    </Menu>
+    <Menu fx:id="helpMenu" mnemonicParsing="false" text="%menu.help">
+        <MenuItem fx:id="aboutMenuItem" mnemonicParsing="false" disable="false" text="%menu.help.about"/>
+        <MenuItem fx:id="helpMenuItem" mnemonicParsing="false" disable="false" text="%menu.help.help"/>
+    </Menu>
+</MenuBar>
