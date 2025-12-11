@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.business.persistence;
 
+import ch.supsi.fscli.backend.TestInjector;
 import ch.supsi.fscli.backend.business.filesystem.*;
 import ch.supsi.fscli.backend.business.persistence.dto.FileSystemState;
 import ch.supsi.fscli.backend.business.persistence.dto.INodeData;
@@ -19,8 +20,9 @@ class FileSystemMapperTest {
 
     @BeforeEach
     void setUp() {
+        TestInjector.reset();
         mapper = new FileSystemMapper();
-        fs = FileSystem.getInstance();
+        fs = TestInjector.getInstance(FileSystem.class);
         fs.reset();
     }
 

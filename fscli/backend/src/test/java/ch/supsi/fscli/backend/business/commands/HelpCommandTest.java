@@ -1,11 +1,11 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.TestInjector;
+import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,21 +14,15 @@ class HelpCommandTest {
     private FileSystem fs;
     private HelpCommand command;
     private TranslationsController mockTranslations;
+    private CommandBusinessInterface commandModel;
 
     @BeforeEach
-    void setUp() throws Exception {
-        // Reset FileSystem singleton tramite reflection!
-        Field instance = FileSystem.class.getDeclaredField("myself");
-        instance.setAccessible(true);
-        instance.set(null, null);
-
-        fs = FileSystem.getInstance();
-
-        // Crea il mock di TranslationsController
+    void setUp() {
+        TestInjector.reset();
+        fs = TestInjector.getInstance(FileSystem.class);
         mockTranslations = CommandTestHelper.createMockTranslationsController();
-
-        // Usa dependency injection
-        command = new HelpCommand(mockTranslations);
+        commandModel = TestInjector.getInstance(CommandBusinessInterface.class);
+        command = new HelpCommand(mockTranslations, commandModel);
     }
 
     @Test

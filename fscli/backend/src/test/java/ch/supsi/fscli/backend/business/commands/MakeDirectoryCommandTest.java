@@ -1,12 +1,11 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.TestInjector;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,13 +16,12 @@ class MakeDirectoryCommandTest {
     private TranslationsController mockTranslations;
 
     @BeforeEach
-    void setUp() throws Exception {
-        // Reset FileSystem singleton
-        Field instance = FileSystem.class.getDeclaredField("myself");
-        instance.setAccessible(true);
-        instance.set(null, null);
+    void setUp() {
+        // Reset injector per avere istanze fresche per ogni test
+        TestInjector.reset();
 
-        fs = FileSystem.getInstance();
+        // Ottieni FileSystem tramite Guice
+        fs = TestInjector.getInstance(FileSystem.class);
 
         // Crea il mock di TranslationsController
         mockTranslations = CommandTestHelper.createMockTranslationsController();

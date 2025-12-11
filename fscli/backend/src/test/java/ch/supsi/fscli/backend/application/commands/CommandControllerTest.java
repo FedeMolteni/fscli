@@ -1,35 +1,36 @@
 package ch.supsi.fscli.backend.application.commands;
 
+import ch.supsi.fscli.backend.TestInjector;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
-import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class CommandControllerTest {
 
+    private CommandController controller;
+    private TranslationsController translationsController;
+
     @BeforeEach
-    void resetSingletons() throws Exception {
-        resetSingleton(FileSystem.class, "myself");
-        resetSingleton(CommandController.class, "myself");
-        resetSingleton(TranslationsController.class, "myself");
+    void setUp() {
+        // Reset injector per avere istanze fresche per ogni test
+        TestInjector.reset();
+
+        // Ottieni istanze tramite Guice
+        controller = TestInjector.getInstance(CommandController.class);
+        translationsController = TestInjector.getInstance(TranslationsController.class);
     }
 
     @Test
     void returnsNullOnEmptyInput() {
-        CommandController controller = CommandController.getInstance();
-
         assertNull(controller.processCommand(null));
         assertNull(controller.processCommand(""));
     }
 
     @Test
     void returnsTranslatedErrorForUnknownCommand() {
-        CommandController controller = CommandController.getInstance();
-        String expected = TranslationsController.getInstance()
+        String expected = translationsController
                 .translate("command.error.notFound")
                 .replace("%s", "unknown");
 
@@ -40,18 +41,11 @@ class CommandControllerTest {
 
     @Test
     void executesKnownCommand() {
-        CommandController controller = CommandController.getInstance();
-        String expected = TranslationsController.getInstance()
+        String expected = translationsController
                 .translate("command.hello.message");
 
         String output = controller.processCommand("hello");
 
         assertEquals(expected, output);
-    }
-
-    private void resetSingleton(Class<?> clazz, String fieldName) throws Exception {
-        Field instance = clazz.getDeclaredField(fieldName);
-        instance.setAccessible(true);
-        instance.set(null, null);
     }
 }

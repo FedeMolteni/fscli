@@ -6,7 +6,7 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
+import ch.supsi.fscli.backend.TestInjector;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,14 +17,9 @@ class RemoveCommandTest {
     private TranslationsController mockTranslations;
 
     @BeforeEach
-    void setUp() throws Exception {
-        // Reset FileSystem singleton
-        Field instance = FileSystem.class.getDeclaredField("myself");
-        instance.setAccessible(true);
-        instance.set(null, null);
-
-        fs = FileSystem.getInstance();
-
+    void setUp() {
+        TestInjector.reset();
+        fs = TestInjector.getInstance(FileSystem.class);
         mockTranslations = CommandTestHelper.createMockTranslationsController();
         command = new RemoveCommand(mockTranslations);
     }

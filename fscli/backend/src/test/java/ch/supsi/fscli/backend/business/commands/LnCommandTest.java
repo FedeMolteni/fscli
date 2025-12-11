@@ -9,7 +9,7 @@ import ch.supsi.fscli.backend.business.filesystem.LinkNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
+import ch.supsi.fscli.backend.TestInjector;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,12 +20,9 @@ class LnCommandTest {
     private TranslationsController translations;
 
     @BeforeEach
-    void setUp() throws Exception {
-        Field instance = FileSystem.class.getDeclaredField("myself");
-        instance.setAccessible(true);
-        instance.set(null, null);
-
-        fs = FileSystem.getInstance();
+    void setUp() {
+        TestInjector.reset();
+        fs = TestInjector.getInstance(FileSystem.class);
         translations = CommandTestHelper.createMockTranslationsController();
         command = new LnCommand(translations);
     }
