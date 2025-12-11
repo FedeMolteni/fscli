@@ -2,19 +2,15 @@ package ch.supsi.fscli.backend.business.commands;
 
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+import com.google.inject.Inject;
 
 public final class ClearCommand implements ICommand {
 
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Costruttore pubblico - usato in produzione
-    public ClearCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Costruttore package-private - usato nei test per dependency injection
-    ClearCommand(TranslationsController translationsController) {
+    @Inject
+    public ClearCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

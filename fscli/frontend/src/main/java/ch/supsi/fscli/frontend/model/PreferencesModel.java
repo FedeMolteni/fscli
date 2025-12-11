@@ -1,5 +1,6 @@
 package ch.supsi.fscli.frontend.model;
 
+import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.observer.*;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -16,8 +17,8 @@ public class PreferencesModel implements Observable {
 
     @Inject
     public PreferencesModel() {
-        // Backend PreferencesController still uses Singleton pattern (not refactored)
-        this.backendPreferences = ch.supsi.fscli.backend.application.preferences.PreferencesController.getInstance();
+        // Ottieni PreferencesController tramite dependency injection
+        this.backendPreferences = BackendInjector.getInstance(ch.supsi.fscli.backend.application.preferences.PreferencesController.class);
         this.observableSupport = new ObservableSupport(this);
     }
 

@@ -1,18 +1,22 @@
 package ch.supsi.fscli.backend.business.commands;
 
 import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
-
+import com.google.inject.Inject;
+import com.google.inject.Injector;
+import com.google.inject.Singleton;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+@Singleton
 public final class CommandModel implements CommandBusinessInterface {
 
-    private static CommandModel myself;
-
     private final Map<String, Class<? extends ICommand>> commands;
+    private final Injector injector;
 
-    private CommandModel() {
+    @Inject
+    public CommandModel(Injector injector) {
+        this.injector = injector;
         commands = new HashMap<>();
 
         // Commands declarations here
@@ -30,24 +34,17 @@ public final class CommandModel implements CommandBusinessInterface {
         commands.put("ln", LnCommand.class);
     }
 
-    public static CommandModel getInstance() {
-        if (myself == null) {
-            myself = new CommandModel();
-        }
-
-        return myself;
-    }
-
     @Override
     public ICommand createCommand(String alias, String[] args) {
         if (alias == null || alias.isEmpty() || commands.get(alias) == null)
             return null;
 
         try {
-            ICommand cmd = commands.get(alias).newInstance();
+            // Usa Guice per creare l'istanza del comando con dependency injection
+            ICommand cmd = injector.getInstance(commands.get(alias));
             cmd.setArgs(args);
             return cmd;
-        } catch (InstantiationException | IllegalAccessException e) {
+        } catch (Exception e) {
             return null;
         }
     }

@@ -5,6 +5,7 @@ import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
 import ch.supsi.fscli.backend.business.filesystem.NodeType;
+import com.google.inject.Inject;
 
 import java.util.List;
 
@@ -17,13 +18,8 @@ public final class RemoveCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Public constructor - used in production
-    public RemoveCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Package-private constructor - used in tests for dependency injection
-    RemoveCommand(TranslationsController translationsController) {
+    @Inject
+    public RemoveCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

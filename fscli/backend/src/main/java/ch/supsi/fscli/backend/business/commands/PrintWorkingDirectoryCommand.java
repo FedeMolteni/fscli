@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import com.google.inject.Inject;
 
 import java.util.Map;
 
@@ -16,13 +17,8 @@ public final class PrintWorkingDirectoryCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Costruttore pubblico - usato in produzione
-    public PrintWorkingDirectoryCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Costruttore package-private - usato nei test per dependency injection
-    PrintWorkingDirectoryCommand(TranslationsController translationsController) {
+    @Inject
+    public PrintWorkingDirectoryCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

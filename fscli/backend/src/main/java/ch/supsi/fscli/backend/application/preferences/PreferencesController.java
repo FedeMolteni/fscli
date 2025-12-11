@@ -1,23 +1,14 @@
 package ch.supsi.fscli.backend.application.preferences;
 
-import ch.supsi.fscli.backend.business.preferences.PreferencesModel;
+import com.google.inject.Inject;
 
 public class PreferencesController {
 
-    private static PreferencesController myself;
-
     private final PreferencesBusinessInterface preferencesModel;
 
-    protected PreferencesController() {
-         this.preferencesModel = PreferencesModel.getInstance();
-    }
-
-    public static PreferencesController getInstance() {
-        if (myself == null) {
-            myself = new PreferencesController();
-        }
-
-        return myself;
+    @Inject
+    public PreferencesController(PreferencesBusinessInterface preferencesModel) {
+        this.preferencesModel = preferencesModel;
     }
 
     /**

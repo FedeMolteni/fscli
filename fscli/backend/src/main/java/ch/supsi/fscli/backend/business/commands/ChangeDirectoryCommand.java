@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import com.google.inject.Inject;
 
 /**
  * Implementation of the 'cd' command.
@@ -14,13 +15,8 @@ public final class ChangeDirectoryCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Costruttore pubblico - usato in produzione
-    public ChangeDirectoryCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Costruttore package-private - usato nei test per dependency injection
-    ChangeDirectoryCommand(TranslationsController translationsController) {
+    @Inject
+    public ChangeDirectoryCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

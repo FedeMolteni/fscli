@@ -1,29 +1,23 @@
 package ch.supsi.fscli.backend.business.preferences;
 
 import ch.supsi.fscli.backend.application.preferences.PreferencesBusinessInterface;
-import ch.supsi.fscli.backend.dataaccess.preferences.PreferencesPropertiesDataAccess;
+import ch.supsi.fscli.backend.business.port.PreferencesDataAccessInterface;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 import java.util.Properties;
 
+@Singleton
 public class PreferencesModel implements PreferencesBusinessInterface {
 
-    private static PreferencesModel myself;
-
-    private final ch.supsi.fscli.backend.business.port.PreferencesDataAccessInterface preferencesDao;
+    private final PreferencesDataAccessInterface preferencesDao;
 
     private final Properties userPreferences;
 
-    protected PreferencesModel() {
-        this.preferencesDao = PreferencesPropertiesDataAccess.getInstance();
+    @Inject
+    public PreferencesModel(PreferencesDataAccessInterface preferencesDao) {
+        this.preferencesDao = preferencesDao;
         this.userPreferences = preferencesDao.getPreferences();
-    }
-
-    public static PreferencesModel getInstance() {
-        if (myself == null) {
-            myself = new PreferencesModel();
-        }
-
-        return myself;
     }
 
     @Override

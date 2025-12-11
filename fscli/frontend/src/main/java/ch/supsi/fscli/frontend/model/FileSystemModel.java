@@ -1,6 +1,7 @@
 package ch.supsi.fscli.frontend.model;
 
 import ch.supsi.fscli.backend.application.commands.CommandController;
+import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.observer.EventType;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -15,8 +16,8 @@ public class FileSystemModel extends AbstractModel {
 
     @Inject
     public FileSystemModel() {
-        // Backend CommandController still uses Singleton pattern (not refactored)
-        commandController = CommandController.getInstance();
+        // Ottieni CommandController dal backend injector usando dependency injection
+        commandController = BackendInjector.getInstance(CommandController.class);
         currentFilePath = null;
     }
 

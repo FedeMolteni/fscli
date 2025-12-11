@@ -5,6 +5,7 @@ import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
 import ch.supsi.fscli.backend.business.filesystem.LinkNode;
+import com.google.inject.Inject;
 
 /**
  * Implementation of the `ln` command supporting hard and symbolic links.
@@ -15,11 +16,8 @@ public final class LnCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    public LnCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    LnCommand(TranslationsController translationsController) {
+    @Inject
+    public LnCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

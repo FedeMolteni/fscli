@@ -4,7 +4,8 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
-import java.util.ArrayList;
+import com.google.inject.Inject;
+
 import java.util.List;
 
 public final class MoveCommand implements ICommand {
@@ -12,13 +13,8 @@ public final class MoveCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Costruttore pubblico - usato in produzione
-    public MoveCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Costruttore package-private - usato nei test per dependency injection
-    MoveCommand(TranslationsController translationsController) {
+    @Inject
+    public MoveCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

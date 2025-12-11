@@ -1,7 +1,11 @@
 package ch.supsi.fscli.backend.business.filesystem;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+
 import java.util.List;
 
+@Singleton
 public class FileSystem {
     private static FileSystem myself;
 
@@ -12,6 +16,10 @@ public class FileSystem {
     private int rootId;
     private int currentDirectoryId; // Track only the ID of the current directory
 
+    /**
+     * @deprecated Use dependency injection instead. This method is kept for backward compatibility with tests.
+     */
+    @Deprecated
     public static FileSystem getInstance() {
         if (myself == null) {
             myself = new FileSystem();
@@ -19,7 +27,8 @@ public class FileSystem {
         return myself;
     }
 
-    private FileSystem() {
+    @Inject
+    public FileSystem() {
         // Initialize components
         this.inodeManager = new InodeManager();
         this.pathResolver = new PathResolver(inodeManager, new SimpleStarMatcher());

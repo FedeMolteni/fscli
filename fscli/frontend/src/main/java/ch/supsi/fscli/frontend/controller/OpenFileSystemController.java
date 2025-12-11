@@ -1,6 +1,7 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.business.persistence.PersistanceModel;
+import ch.supsi.fscli.backend.application.persistence.PersistanceController;
+import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
@@ -19,6 +20,7 @@ public class OpenFileSystemController {
     private final FileSystemModel fileSystemModel;
     private final CommandLineViewFxml commandLineView;
     private final FeedbackController feedbackController;
+    private final PersistanceController persistanceController;
 
     @Inject
     public OpenFileSystemController(
@@ -30,6 +32,7 @@ public class OpenFileSystemController {
         this.fileSystemModel = fileSystemModel;
         this.commandLineView = commandLineView;
         this.feedbackController = feedbackController;
+        this.persistanceController = BackendInjector.getInstance(PersistanceController.class);
     }
 
     /**
@@ -59,10 +62,9 @@ public class OpenFileSystemController {
         // Se l'utente ha selezionato un file
         if (selectedFile != null) {
             try {
-                // Carica il filesystem (backend still uses Singleton)
-                PersistanceModel persistanceModel = PersistanceModel.getInstance();
+                // Carica il filesystem usando dependency injection
                 String filePath = selectedFile.getAbsolutePath();
-                persistanceModel.loadFileSystem(filePath);
+                persistanceController.loadFileSystem(filePath);
 
                 // Imposta il percorso del file corrente
                 fileSystemModel.setCurrentFilePath(filePath);

@@ -1,25 +1,21 @@
 package ch.supsi.fscli.backend.application.pom;
 
 import ch.supsi.fscli.backend.business.pom.PomInformationModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
-public class PomInformationController {
-    private static PomInformationController myself;
+@Singleton
+public class PomInformationController implements PomInformationBusinessInterface {
 
     private final PomInformationModel pomInformationModel;
 
-    protected PomInformationController(){
-        this.pomInformationModel = PomInformationModel.getInstance();
+    @Inject
+    public PomInformationController(PomInformationModel pomInformationModel) {
+        this.pomInformationModel = pomInformationModel;
     }
 
-    public static PomInformationController getInstance() {
-        if (myself == null) {
-            myself = new PomInformationController();
-        }
-
-        return myself;
-    }
-
-    public String getBackendVersion(){
+    @Override
+    public String getBackendVersion() {
         return pomInformationModel.getBackendVersion();
     }
 }

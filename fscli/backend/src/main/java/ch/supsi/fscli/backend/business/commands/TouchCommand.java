@@ -3,6 +3,7 @@ package ch.supsi.fscli.backend.business.commands;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+import com.google.inject.Inject;
 import java.util.List;
 
 /**
@@ -14,13 +15,8 @@ public final class TouchCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Costruttore pubblico - usato in produzione
-    public TouchCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Costruttore package-private - usato nei test per dependency injection
-    TouchCommand(TranslationsController translationsController) {
+    @Inject
+    public TouchCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

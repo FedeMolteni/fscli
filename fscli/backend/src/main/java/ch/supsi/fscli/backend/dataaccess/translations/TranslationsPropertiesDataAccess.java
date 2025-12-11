@@ -1,6 +1,8 @@
 package ch.supsi.fscli.backend.dataaccess.translations;
 
 import ch.supsi.fscli.backend.business.port.TranslationsDataAccessInterface;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -8,24 +10,16 @@ import java.util.*;
 
 import static java.util.ResourceBundle.Control.FORMAT_DEFAULT;
 
+@Singleton
 public class TranslationsPropertiesDataAccess implements TranslationsDataAccessInterface {
 
     private static final String translationsResourceBundlePath = "i18n.backend-labels";
 
     private static final String supportedLanguagesPath = "/supported-languages.properties";
 
-    public static TranslationsPropertiesDataAccess myself;
-
-    protected TranslationsPropertiesDataAccess() {}
-
-    // singleton instantiation of this data access object
-    // guarantees only a single instance exists in the life of the application
-    public static TranslationsPropertiesDataAccess getInstance() {
-        if (myself == null) {
-            myself = new TranslationsPropertiesDataAccess();
-        }
-
-        return myself;
+    @Inject
+    public TranslationsPropertiesDataAccess() {
+        // Dependency injection constructor
     }
 
     private Properties loadSupportedLanguageTags() {

@@ -2,6 +2,7 @@ package ch.supsi.fscli.backend.business.commands;
 
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.*;
+import com.google.inject.Inject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,13 +18,8 @@ public final class ListCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Costruttore pubblico - usato in produzione
-    public ListCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Costruttore package-private - usato nei test per dependency injection
-    ListCommand(TranslationsController translationsController) {
+    @Inject
+    public ListCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 

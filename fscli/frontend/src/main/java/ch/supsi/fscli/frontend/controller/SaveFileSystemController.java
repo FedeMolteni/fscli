@@ -1,6 +1,7 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.business.persistence.PersistanceModel;
+import ch.supsi.fscli.backend.application.persistence.PersistanceController;
+import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -16,6 +17,7 @@ public class SaveFileSystemController {
     private final TranslationController translationsController;
     private final FileSystemModel fileSystemModel;
     private final FeedbackController feedbackController;
+    private final PersistanceController persistanceController;
 
     @Inject
     public SaveFileSystemController(
@@ -25,6 +27,7 @@ public class SaveFileSystemController {
         this.translationsController = translationsController;
         this.fileSystemModel = fileSystemModel;
         this.feedbackController = feedbackController;
+        this.persistanceController = BackendInjector.getInstance(PersistanceController.class);
     }
 
     /**
@@ -93,9 +96,8 @@ public class SaveFileSystemController {
      */
     private void saveToFile(String filePath) {
         try {
-            // Salva il filesystem (backend still uses Singleton)
-            PersistanceModel persistanceModel = PersistanceModel.getInstance();
-            persistanceModel.saveFileSystem(filePath);
+            // Salva il filesystem usando dependency injection
+            persistanceController.saveFileSystem(filePath);
 
             // Aggiorna il percorso corrente
             fileSystemModel.setCurrentFilePath(filePath);

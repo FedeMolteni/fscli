@@ -1,6 +1,7 @@
 package ch.supsi.fscli.frontend.model;
 
 import ch.supsi.fscli.backend.application.pom.PomInformationController;
+import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.observer.*;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -16,8 +17,8 @@ public class InformationModel implements Observable {
 
     @Inject
     public InformationModel() {
-        // Backend PomInformationController still uses Singleton pattern (not refactored)
-        pomInformationController = PomInformationController.getInstance();
+        // Ottieni PomInformationController tramite dependency injection
+        pomInformationController = BackendInjector.getInstance(PomInformationController.class);
         this.observableSupport = new ObservableSupport(this);
     }
 

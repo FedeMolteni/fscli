@@ -4,25 +4,22 @@ import ch.supsi.fscli.backend.business.persistence.dto.FileSystemState;
 import ch.supsi.fscli.backend.business.port.PersistanceDataAccessInterface;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+
 import java.io.File;
 import java.io.IOException;
 
+@Singleton
 public class PersistanceDataAccess implements PersistanceDataAccessInterface {
 
-    private static PersistanceDataAccess myself;
     private final ObjectMapper objectMapper;
 
-    protected PersistanceDataAccess() {
+    @Inject
+    public PersistanceDataAccess() {
         this.objectMapper = new ObjectMapper();
         // Configurazione per scrivere il JSON indentato
         this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
-    }
-
-    public static PersistanceDataAccess getInstance() {
-        if (myself == null) {
-            myself = new PersistanceDataAccess();
-        }
-        return myself;
     }
 
     @Override
