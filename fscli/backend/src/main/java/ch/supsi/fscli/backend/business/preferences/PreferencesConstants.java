@@ -28,6 +28,21 @@ public final class PreferencesConstants {
      * Usato per inizializzare le preferenze la prima volta.
      */
     public static final String DEFAULT_PREFERENCES_RESOURCE_PATH = "/default-user-preferences.properties";
+    public static final String SUPPORTED_LANGUAGES_RESOURCE_PATH = "/supported-languages.properties";
+
+    public static final String KEY_LANGUAGE = "language-tag";
+
+    public static final String KEY_CMD_COLUMNS = "commandline.columns";
+
+    public static final String KEY_VISIBLE_LINES_OUTPUT = "output.visible-lines";
+    public static final String KEY_VISIBLE_LINES_LOG    = "log.visible-lines";
+
+    public static final String KEY_FONT_CMD_FAMILY   = "commandline.font-family";
+    public static final String KEY_FONT_CMD_SIZE     = "commandline.font-size";
+    public static final String KEY_FONT_OUTPUT_FAMILY= "output.font-family";
+    public static final String KEY_FONT_OUTPUT_SIZE  = "output.font-size";
+    public static final String KEY_FONT_LOG_FAMILY   = "log.font-family";
+    public static final String KEY_FONT_LOG_SIZE     = "log.font-size";
 
     /**
      * Ritorna il path completo della directory delle preferenze.

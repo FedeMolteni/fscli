@@ -74,6 +74,11 @@ public class PreferencesViewFxml {
     // This method is called automatically because of the FXML annotation
     @FXML
     private void initialize() {
+        logFontSizeSpinner.setEditable(false);
+        columnsSpinner.setEditable(false);
+        logLinesSpinner.setEditable(false);
+        outputLinesSpinner.setEditable(false);
+
         // Language
         languageComboBox.setItems(FXCollections.observableArrayList(
                 translationsController.getSupportedLanguageTags()
@@ -196,5 +201,4 @@ public class PreferencesViewFxml {
         alert.setContentText(translationsController.translate("menu.restart.content"));
         alert.showAndWait();
     }
-    
 }
