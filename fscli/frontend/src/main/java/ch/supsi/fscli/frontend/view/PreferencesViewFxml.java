@@ -136,52 +136,6 @@ public class PreferencesViewFxml {
 
         // Save button
         saveButton.setOnAction(e -> {
-            // Ottieni i valori attuali dalla UI
-            String newLanguage = languageComboBox.getValue();
-            String newFontFamily = logFontFamilyComboBox.getValue();
-            Integer newFontSize = logFontSizeSpinner.getValue();
-            Integer newColumns = columnsSpinner.getValue();
-            int newLogLines = Math.max(3, logLinesSpinner.getValue());
-            int newOutputLines = Math.max(3, outputLinesSpinner.getValue());
-
-            // Confronta e stampa i cambiamenti
-            String preferenceChangedLabel = translationsController.translate("preference.changed");
-
-            if (!newLanguage.equals(originalLanguage)) {
-                feedbackController.appendMessage(
-                    preferenceChangedLabel + " language-tag: " + originalLanguage + " → " + newLanguage
-                );
-            }
-
-            if (!newFontFamily.equals(originalFontFamily)) {
-                feedbackController.appendMessage(
-                    preferenceChangedLabel + " log.font-family: " + originalFontFamily + " → " + newFontFamily
-                );
-            }
-
-            if (!newFontSize.equals(originalFontSize)) {
-                feedbackController.appendMessage(
-                    preferenceChangedLabel + " log.font-size: " + originalFontSize + " → " + newFontSize
-                );
-            }
-
-            if (!newColumns.equals(originalColumns)) {
-                feedbackController.appendMessage(
-                    preferenceChangedLabel + " commandline.columns: " + originalColumns + " → " + newColumns
-                );
-            }
-
-            if (!Integer.valueOf(newLogLines).equals(originalLogLines)) {
-                feedbackController.appendMessage(
-                    preferenceChangedLabel + " log.visible-lines: " + originalLogLines + " → " + newLogLines
-                );
-            }
-
-            if (!Integer.valueOf(newOutputLines).equals(originalOutputLines)) {
-                feedbackController.appendMessage(
-                    preferenceChangedLabel + " output.visible-lines: " + originalOutputLines + " → " + newOutputLines
-                );
-            }
 
             // Salva le nuove preferenze
             preferencesController.setPreference("language-tag", languageComboBox.getValue());

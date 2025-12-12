@@ -14,11 +14,15 @@ import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
+import javax.swing.*;
+
 @Singleton
 public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, Observer {
 
     private String message;
     private final FileSystemModel fileSystemModel;
+    private final FontController fontController;
+    private final Parent root;
 
     @FXML
     private ScrollPane outputScrollPane;
@@ -27,15 +31,15 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
     private TextArea outputArea;
 
     @Inject
-    public OutputViewFxml(FxmlViewLoader fxmlViewLoader, FileSystemModel fileSystemModel) {
+    public OutputViewFxml(FxmlViewLoader fxmlViewLoader, FileSystemModel fileSystemModel, FontController fontController) {
+        this.fontController = fontController;
         this.fileSystemModel = fileSystemModel;
-        fxmlViewLoader.load(this, "/output.fxml");
+        this.root = fxmlViewLoader.load(this, "/output.fxml");
     }
 
     @Override
     public void initialize(AbstractModel model) {
-        Parent root = FxmlViewLoader.getInstance().load(myself, "/output.fxml");
-        FontController.applyFont(root, "output");
+        fontController.applyFont(root, "output");
 
         applyVisibleLinesFromPreferences();
 

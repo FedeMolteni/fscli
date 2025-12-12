@@ -24,6 +24,8 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private FileSystemController fileSystemController;
     private final PreferencesController preferencesController;
+    private final FontController fontController;
+    private final Parent root;
 
     @FXML
     private HBox commandLinePane;
@@ -38,17 +40,17 @@ public class CommandLineViewFxml implements ControlledFxView {
     private Button enter;
 
     @Inject
-    public CommandLineViewFxml(FxmlViewLoader fxmlViewLoader, PreferencesController preferencesController) {
+    public CommandLineViewFxml(FxmlViewLoader fxmlViewLoader, PreferencesController preferencesController, FontController fontController) {
+        this.fontController = fontController;
         this.preferencesController = preferencesController;
-        fxmlViewLoader.load(this, "/commandline.fxml");
+        this.root = fxmlViewLoader.load(this, "/commandline.fxml");
     }
 
     @Override
     public void initialize(EventHandler eventHandler, AbstractModel model) {
         fileSystemController = (FileSystemController) eventHandler;
 
-        Parent root = FxmlViewLoader.getInstance().load(myself, "/commandline.fxml");
-        FontController.applyFont(root, "commandline");
+        fontController.applyFont(root, "commandline");
 
         createBehaviour();
         // Disabilita i componenti di input all'avvio

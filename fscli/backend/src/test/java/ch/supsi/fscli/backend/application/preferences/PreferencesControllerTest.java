@@ -178,24 +178,9 @@ class PreferencesControllerTest {
             invalidPrefs.store(out, "Invalid preferences for test");
         }
 
-        // PreferencesController
-        Field controllerInstance = PreferencesController.class.getDeclaredField("myself");
-        controllerInstance.setAccessible(true);
-        controllerInstance.set(null, null);
-
-        // PreferencesModel
-        Class<?> modelClass = Class.forName("ch.supsi.fscli.backend.business.preferences.PreferencesModel");
-        Field modelInstance = modelClass.getDeclaredField("myself");
-        modelInstance.setAccessible(true);
-        modelInstance.set(null, null);
-
-        // PreferencesPropertiesDataAccess
-        Class<?> daoClass = Class.forName("ch.supsi.fscli.backend.dataaccess.preferences.PreferencesPropertiesDataAccess");
-        Field daoInstance = daoClass.getDeclaredField("dao");
-        daoInstance.setAccessible(true);
-        daoInstance.set(null, null);
-
-        preferencesController = PreferencesController.getInstance();
+        // Reset dell'injector per ricreare tutte le istanze e ricaricare le preferenze
+        TestInjector.reset();
+        preferencesController = TestInjector.getInstance(PreferencesController.class);
 
         assertEquals("en-US",
                 preferencesController.getPreference("language-tag"));
