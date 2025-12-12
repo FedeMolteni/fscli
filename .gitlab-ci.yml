@@ -39,11 +39,22 @@ backend:
 frontend:
   stage: frontend
   image: gitlab-edu.supsi.ch:5050/dti-isin/labingsw/common:maven3java17
+  dependencies:
+    - backend  # Assicura che scarichi esplicitamente gli artifact del job backend
   before_script:
     - 'cd fscli/frontend'
     - 'Xvfb :99 -screen 0 1920x1080x16 &'
   script:
+    # NOTA: Assicurati che groupId, artifactId e version corrispondano ESATTAMENTE al pom.xml del backend
+    - 'mvn install:install-file -Dfile=../backend/target/fscli-backend.jar -DgroupId=ch.supsi.fscli -DartifactId=backend -Dversion=1.0-SNAPSHOT -Dpackaging=jar'
+    
     - 'DISPLAY=:99 mvn $MAVEN_OPTS $MAVEN_CLI_OPTS -Dheadless clean package'
+  after_script:
+    - cd ../..
+  artifacts:
+    paths:
+      - fscli/frontend/target/fscli-jar-with-dependencies.jar
+    expire_in: 1 hour
   after_script:
     - cd ../..
   artifacts:
