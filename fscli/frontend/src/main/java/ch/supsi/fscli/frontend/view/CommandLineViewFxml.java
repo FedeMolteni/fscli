@@ -1,14 +1,12 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.frontend.controller.EventHandler;
-import ch.supsi.fscli.frontend.controller.FileSystemController;
-import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
-import ch.supsi.fscli.frontend.controller.PreferencesController;
+import ch.supsi.fscli.frontend.controller.*;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -53,6 +51,10 @@ public class CommandLineViewFxml implements ControlledFxView {
     @Override
     public void initialize(EventHandler eventHandler, AbstractModel model) {
         fileSystemController = (FileSystemController) eventHandler;
+
+        Parent root = FxmlViewLoader.getInstance().load(myself, "/commandline.fxml");
+        FontController.applyFont(root, "commandline");
+
         createBehaviour();
         // Disabilita i componenti di input all'avvio
         disableInputComponents();
