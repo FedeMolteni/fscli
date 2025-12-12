@@ -158,4 +158,59 @@ class PreferencesControllerTest {
         Object languageTag = preferencesController.getPreference("language-tag");
         assertNotNull(languageTag, "La preferenza 'language-tag' dovrebbe esistere (da default)");
     }
+
+    @Test
+    @Order(5)
+    void testInvalidValuesFallbackToDefaults() throws Exception {
+
+        Properties invalidPrefs = new Properties();
+        invalidPrefs.setProperty("language-tag", "fr-FR");          // NON supportata
+        invalidPrefs.setProperty("commandline.columns", "pippo");   // non numerico
+        invalidPrefs.setProperty("log.visible-lines", "1");         // < 3
+        invalidPrefs.setProperty("output.visible-lines", "2");      // < 3
+        invalidPrefs.setProperty("log.font-size", "abc");           // non numerico
+
+        if (!Files.exists(preferencesDirPath)) {
+            Files.createDirectories(preferencesDirPath);
+        }
+
+        try (FileOutputStream out = new FileOutputStream(preferencesFilePath.toFile())) {
+            invalidPrefs.store(out, "Invalid preferences for test");
+        }
+
+        // PreferencesController
+        Field controllerInstance = PreferencesController.class.getDeclaredField("myself");
+        controllerInstance.setAccessible(true);
+        controllerInstance.set(null, null);
+
+        // PreferencesModel
+        Class<?> modelClass = Class.forName("ch.supsi.fscli.backend.business.preferences.PreferencesModel");
+        Field modelInstance = modelClass.getDeclaredField("myself");
+        modelInstance.setAccessible(true);
+        modelInstance.set(null, null);
+
+        // PreferencesPropertiesDataAccess
+        Class<?> daoClass = Class.forName("ch.supsi.fscli.backend.dataaccess.preferences.PreferencesPropertiesDataAccess");
+        Field daoInstance = daoClass.getDeclaredField("dao");
+        daoInstance.setAccessible(true);
+        daoInstance.set(null, null);
+
+        preferencesController = PreferencesController.getInstance();
+
+        assertEquals("en-US",
+                preferencesController.getPreference("language-tag"));
+
+        assertEquals("50",
+                preferencesController.getPreference("commandline.columns"));
+
+        assertEquals("5",
+                preferencesController.getPreference("log.visible-lines"));
+
+        assertEquals("5",
+                preferencesController.getPreference("output.visible-lines"));
+
+        assertEquals("14",
+                preferencesController.getPreference("log.font-size"));
+    }
+
 }

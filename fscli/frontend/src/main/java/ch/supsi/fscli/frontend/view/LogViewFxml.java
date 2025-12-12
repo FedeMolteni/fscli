@@ -15,9 +15,18 @@ import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+
 @Singleton
 public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, FeedbackView, Observer {
 
+    private static final DateTimeFormatter LOG_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("HH:mm:ss");
+
+    private static LogViewFxml myself;
     private final FontController fontController;
     private final FxmlViewLoader fxmlViewLoader;
     private final InformationModel informationModel;
@@ -79,6 +88,14 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
         }
     }
 
+    private String formatTimestamp(long timestamp) {
+        LocalDateTime dateTime = LocalDateTime.ofInstant(
+                Instant.ofEpochMilli(timestamp),
+                ZoneId.systemDefault()
+        );
+        return dateTime.format(LOG_TIME_FORMATTER);
+    }
+
     // Implementazione Observer
 
     @Override
@@ -94,28 +111,29 @@ public class LogViewFxml implements UncontrolledFxView, VisibleLinesConfigurable
 
     @Override
     public void update(Observable source, ObserverEvent event) {
+        String time = "[" + formatTimestamp(event.getTimestamp()) + "] ";
 
         // Reagisce agli eventi ABOUT_DIALOG_OPENED
         if (event.getType() == EventType.ABOUT_DIALOG_OPENED) {
             String message = translationController.translate("log.openedAbout");
-            appendMessage(message);
+            appendMessage(time + message);
         }
         // Reagisce agli eventi HELP_DIALOG_OPENED
         else if (event.getType() == EventType.HELP_DIALOG_OPENED) {
             String message = translationController.translate("log.openedHelp");
-            appendMessage(message);
+            appendMessage(time + message);
         }
         // Reagisce agli eventi PREFERENCES_SAVED
         else if (event.getType() == EventType.PREFERENCES_SAVED) {
             // Estrai il percorso del file dal payload
             String filePath = (String) event.getPayload();
             String message = translationController.translate("log.savedPreferences") + " " + filePath;
-            appendMessage(message);
+            appendMessage(time + message);
         }
         // Reagisce agli eventi PREFERENCES_CANCELLED
         else if (event.getType() == EventType.PREFERENCES_CANCELLED) {
             String message = translationController.translate("log.cancelledPreferences");
-            appendMessage(message);
+            appendMessage(time + message);
         }
     }
 
