@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import ch.supsi.fscli.backend.business.filesystem.NodeType;
 import com.google.inject.Inject;
 import java.util.List;
 
@@ -41,7 +42,7 @@ public final class RemoveDirectoryCommand implements ICommand {
                 INode target = match.getNode();
                 String displayName = match.getMatchedPath();
 
-                if (!(target instanceof DirectoryNode)) {
+                if (target.getType() != NodeType.DIRECTORY) {
                     out.append(String.format(translationsController.translate("command.rmdir.error.notADirectory"), displayName));
                     out.append("\n");
                     continue;

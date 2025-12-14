@@ -5,6 +5,7 @@ import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
 import ch.supsi.fscli.backend.business.filesystem.LinkNode;
+import ch.supsi.fscli.backend.business.filesystem.NodeType;
 import com.google.inject.Inject;
 
 /**
@@ -63,7 +64,7 @@ public final class LnCommand implements ICommand {
         if (symbolic) {
             fs.createLink(linkParent, linkName, targetRaw);
         } else {
-            if (targetNode instanceof DirectoryNode) {
+            if (targetNode.getType() == NodeType.DIRECTORY) {
                 return String.format(translationsController.translate("command.ln.error.hardLinkDirectory"), targetRaw);
             }
             fs.linkNode(linkParent, linkName, targetNode);

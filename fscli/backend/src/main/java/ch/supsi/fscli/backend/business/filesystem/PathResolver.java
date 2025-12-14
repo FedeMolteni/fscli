@@ -60,7 +60,7 @@ public class PathResolver {
             }
 
             if ("..".equals(segment)) {
-                if (!(currentNode instanceof DirectoryNode)) {
+                if (currentNode.getType() != NodeType.DIRECTORY) {
                     return null;
                 }
                 DirectoryNode dir = (DirectoryNode) currentNode;
@@ -73,7 +73,7 @@ public class PathResolver {
             }
 
             // Normal segment
-            if (!(currentNode instanceof DirectoryNode)) {
+            if (currentNode.getType() != NodeType.DIRECTORY) {
                 return null;
             }
             DirectoryNode dir = (DirectoryNode) currentNode;
@@ -126,7 +126,7 @@ public class PathResolver {
                     return null;
                 }
                 INode parentNode = inodeManager.getInode(parentId);
-                if (!(parentNode instanceof DirectoryNode)) {
+                if (parentNode.getType() != NodeType.DIRECTORY) {
                     return null;
                 }
                 current = (DirectoryNode) parentNode;
@@ -138,7 +138,7 @@ public class PathResolver {
                 return null;
             }
             INode childNode = inodeManager.getInode(childId);
-            if (!(childNode instanceof DirectoryNode)) {
+            if (childNode.getType() != NodeType.DIRECTORY) {
                 return null;
             }
             current = (DirectoryNode) childNode;
@@ -218,7 +218,7 @@ public class PathResolver {
         }
 
         if ("..".equals(segment)) {
-            if (!(currentNode instanceof DirectoryNode)) {
+            if (currentNode.getType() != NodeType.DIRECTORY) {
                 return;
             }
             DirectoryNode dir = (DirectoryNode) currentNode;
@@ -227,7 +227,7 @@ public class PathResolver {
                 return;
             }
             INode parentNode = inodeManager.getInode(parentId);
-            if (!(parentNode instanceof DirectoryNode)) {
+            if (parentNode.getType() != NodeType.DIRECTORY) {
                 return;
             }
             List<String> newBuilt = new ArrayList<>(builtSegments);
@@ -238,7 +238,7 @@ public class PathResolver {
             return;
         }
 
-        if (!(currentNode instanceof DirectoryNode)) {
+        if (currentNode.getType() != NodeType.DIRECTORY) {
             return;
         }
         DirectoryNode dir = (DirectoryNode) currentNode;
@@ -297,7 +297,7 @@ public class PathResolver {
                 return current;
             }
             INode parent = inodeManager.getInode(parentId);
-            if (!(parent instanceof DirectoryNode)) {
+            if (parent.getType() != NodeType.DIRECTORY) {
                 return current;
             }
             DirectoryNode parentDir = (DirectoryNode) parent;

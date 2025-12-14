@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import ch.supsi.fscli.backend.business.filesystem.NodeType;
 import com.google.inject.Inject;
 
 /**
@@ -37,7 +38,7 @@ public final class ChangeDirectoryCommand implements ICommand {
             return String.format(translationsController.translate("command.cd.error.noSuchFileOrDirectory"), rawPath);
         }
 
-        if (!(node instanceof DirectoryNode)) {
+        if (node.getType() != NodeType.DIRECTORY) {
             return String.format(translationsController.translate("command.cd.error.notADirectory"), rawPath);
         }
 

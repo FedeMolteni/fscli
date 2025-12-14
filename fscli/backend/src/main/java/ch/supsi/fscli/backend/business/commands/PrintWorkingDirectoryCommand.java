@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import ch.supsi.fscli.backend.business.filesystem.NodeType;
 import com.google.inject.Inject;
 
 import java.util.Map;
@@ -47,7 +48,7 @@ public final class PrintWorkingDirectoryCommand implements ICommand {
             }
 
             INode parentNode = fs.getInode(parentId);
-            if (!(parentNode instanceof DirectoryNode)) {
+            if (parentNode.getType() != NodeType.DIRECTORY) {
                 return "/";
             }
             DirectoryNode parent = (DirectoryNode) parentNode;

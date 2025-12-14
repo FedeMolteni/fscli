@@ -69,7 +69,7 @@ public final class ListCommand implements ICommand {
                     INode node = match.getNode();
                     String displayName = match.getMatchedPath();
 
-                    if (!(node instanceof DirectoryNode)) {
+                    if (node.getType() != NodeType.DIRECTORY) {
                         // È un file: stampalo (con inode se richiesto)
                         if (showInode) {
                             out.append(node.getId()).append(" ");
@@ -87,7 +87,7 @@ public final class ListCommand implements ICommand {
                 String dirPath = allMatchedPaths.get(i);
                 INode node = fs.resolvePath(dirPath);
 
-                if (!(node instanceof DirectoryNode)) {
+                if (node.getType() != NodeType.DIRECTORY) {
                     continue;
                 }
 
@@ -126,10 +126,10 @@ public final class ListCommand implements ICommand {
                 .forEach(filename -> {
                     Integer childId = dir.getChildId(filename);
                     INode child = childId != null ? fs.getInode(childId) : null;
-                    String suffix = (child instanceof DirectoryNode) ? "/" : "";
+                    String suffix = (child != null && child.getType() == NodeType.DIRECTORY) ? "/" : "";
                     String displayName = filename + suffix;
 
-                    if (child instanceof LinkNode) {
+                    if (child != null && child.getType() == NodeType.LINK) {
                         String target = ((LinkNode) child).getTargetPath();
                         displayName = filename + " -> " + target;
                     }

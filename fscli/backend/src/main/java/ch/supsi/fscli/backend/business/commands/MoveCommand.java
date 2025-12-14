@@ -4,6 +4,7 @@ import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.filesystem.INode;
+import ch.supsi.fscli.backend.business.filesystem.NodeType;
 import com.google.inject.Inject;
 
 import java.util.List;
@@ -33,7 +34,7 @@ public final class MoveCommand implements ICommand {
         }
 
         INode destExisting = fs.resolvePath(destRaw);
-        boolean destIsDir = destExisting instanceof DirectoryNode;
+        boolean destIsDir = destExisting != null && destExisting.getType() == NodeType.DIRECTORY;
 
         if (sources.size() > 1 && !destIsDir) {
             return String.format(translationsController.translate("command.mv.error.noSuchFileOrDirectory"), sourceRaw, destRaw);
@@ -93,7 +94,7 @@ public final class MoveCommand implements ICommand {
             return String.format(translationsController.translate("command.mv.error.fileExists"), sourceMatch.getMatchedPath(), destRaw);
         }
 
-        if (sourceNode instanceof DirectoryNode && isAncestor((DirectoryNode) sourceNode, destParent, fs)) {
+        if (sourceNode.getType() == NodeType.DIRECTORY && isAncestor((DirectoryNode) sourceNode, destParent, fs)) {
             return String.format(translationsController.translate("command.mv.error.subdirectory"), sourceMatch.getMatchedPath());
         }
 
@@ -129,7 +130,7 @@ public final class MoveCommand implements ICommand {
                 break;
             }
             INode parent = fs.getInode(parentId);
-            if (!(parent instanceof DirectoryNode)) {
+            if (parent.getType() != NodeType.DIRECTORY) {
                 break;
             }
             cursor = (DirectoryNode) parent;

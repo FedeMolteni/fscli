@@ -52,7 +52,7 @@ public class FileSystemMapper {
         inodesData.put(node.getId(), nodeData);
 
         // Se è una directory, visita ricorsivamente i figli
-        if (node instanceof DirectoryNode) {
+        if (node.getType() == NodeType.DIRECTORY) {
             DirectoryNode dir = (DirectoryNode) node;
             for (Integer childId : dir.getChildren().values()) {
                 INode child = fs.getInode(childId);
@@ -126,7 +126,7 @@ public class FileSystemMapper {
 
         // Ripristina currentDirectory
         INode currentDir = fs.getInode(state.getCurrentDirectoryId());
-        if (currentDir instanceof DirectoryNode) {
+        if (currentDir != null && currentDir.getType() == NodeType.DIRECTORY) {
             fs.setCurrentDirectory((DirectoryNode) currentDir);
         }
     }
