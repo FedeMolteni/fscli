@@ -1,10 +1,11 @@
 package ch.supsi.fscli.backend.business.commands;
 
+import ch.supsi.fscli.backend.application.commands.CommandConstants;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 
 public interface ICommand {
 
-    String CLEAR_OUTPUT_TOKEN = "__CLEAR_OUTPUT__";
+    String CLEAR_OUTPUT_TOKEN = CommandConstants.CLEAR_OUTPUT_TOKEN;
 
     /**
      * Run the command's logic on the specified FileSystem instance

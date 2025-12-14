@@ -1,6 +1,6 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+import ch.supsi.fscli.backend.application.filesystem.FileSystemController;
 import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
@@ -18,7 +18,7 @@ public class NewFileSystemController {
     private final LogViewFxml logView;
     private final CommandLineViewFxml commandLineView;
     private final FeedbackController feedbackController;
-    private final FileSystem fileSystem;
+    private final FileSystemController fileSystemController;
 
     @Inject
     public NewFileSystemController(
@@ -32,7 +32,7 @@ public class NewFileSystemController {
         this.logView = logView;
         this.commandLineView = commandLineView;
         this.feedbackController = feedbackController;
-        this.fileSystem = BackendInjector.getInstance(FileSystem.class);
+        this.fileSystemController = BackendInjector.getInstance(FileSystemController.class);
     }
 
     /**
@@ -43,7 +43,7 @@ public class NewFileSystemController {
      */
     public void handleNew(AbstractModel model) {
         // Resetta il filesystem usando dependency injection
-        fileSystem.reset();
+        fileSystemController.resetFileSystem();
 
         // Resetta il percorso del file corrente (nuovo filesystem non salvato)
         fileSystemModel.setCurrentFilePath(null);

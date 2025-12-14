@@ -1,6 +1,6 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.backend.business.commands.ICommand;
+import ch.supsi.fscli.backend.application.commands.CommandConstants;
 import ch.supsi.fscli.frontend.controller.FontController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
@@ -87,7 +87,7 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
         // Reagisce agli eventi COMMAND_EXECUTED
         if (event.getType() == EventType.COMMAND_EXECUTED) {
             String output = (String) event.getPayload();
-            if (ICommand.CLEAR_OUTPUT_TOKEN.equals(output)) {
+            if (CommandConstants.CLEAR_OUTPUT_TOKEN.equals(output)) {
                 clear();
                 return;
             }
