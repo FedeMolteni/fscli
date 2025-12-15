@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 
 @Singleton
-public class FxmlViewLoader {
+public class FxmlViewLoader implements FxmlViewLoaderInterface {
 
     private final PreferencesController preferencesController;
 
@@ -20,6 +20,7 @@ public class FxmlViewLoader {
         this.preferencesController = preferencesController;
     }
 
+    @Override
     public Parent load(Object controller, String fxmlPath) {
         try {
             URL fxmlUrl = controller.getClass().getResource(fxmlPath);

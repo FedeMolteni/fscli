@@ -1,8 +1,8 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.filesystem.FileSystemController;
+import ch.supsi.fscli.backend.application.filesystem.FileSystemBusinessInterface;
 import ch.supsi.fscli.backend.di.BackendInjector;
-import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.AbstractModelInterface;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
 import ch.supsi.fscli.frontend.view.OutputViewFxml;
@@ -11,14 +11,14 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 @Singleton
-public class NewFileSystemController {
+public class NewFileSystemController implements NewFileSystemControllerInterface {
 
     private final FileSystemModel fileSystemModel;
     private final OutputViewFxml outputView;
     private final LogViewFxml logView;
     private final CommandLineViewFxml commandLineView;
     private final FeedbackController feedbackController;
-    private final FileSystemController fileSystemController;
+    private final FileSystemBusinessInterface fileSystem;
 
     @Inject
     public NewFileSystemController(
@@ -32,7 +32,7 @@ public class NewFileSystemController {
         this.logView = logView;
         this.commandLineView = commandLineView;
         this.feedbackController = feedbackController;
-        this.fileSystemController = BackendInjector.getInstance(FileSystemController.class);
+        this.fileSystem = BackendInjector.getInstance(FileSystemBusinessInterface.class);
     }
 
     /**
@@ -41,9 +41,10 @@ public class NewFileSystemController {
      *
      * @param model - il model da resettare
      */
-    public void handleNew(AbstractModel model) {
+    @Override
+    public void handleNew(AbstractModelInterface model) {
         // Resetta il filesystem usando dependency injection
-        fileSystemController.resetFileSystem();
+        fileSystem.reset();
 
         // Resetta il percorso del file corrente (nuovo filesystem non salvato)
         fileSystemModel.setCurrentFilePath(null);

@@ -11,7 +11,7 @@ import java.util.*;
 import static java.util.ResourceBundle.Control.FORMAT_DEFAULT;
 
 @Singleton
-public class TranslationsModel {
+public class TranslationsModel implements TranslationsModelInterface {
 
     private static final String translationsResourceBundlePath = "i18n.labels";
 
@@ -26,10 +26,12 @@ public class TranslationsModel {
         translations = getTranslations(Locale.forLanguageTag(preferencesController.getCurrentLanguage()));
     }
 
+    @Override
     public String translate(String key) {
         return this.translations.getProperty(key);
     }
 
+    @Override
     public List<String> getSupportedLanguageTags() {
         ArrayList<String> supportedLanguageTags = new ArrayList<>();
 

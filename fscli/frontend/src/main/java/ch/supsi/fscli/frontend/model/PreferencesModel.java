@@ -10,22 +10,24 @@ import com.google.inject.Singleton;
  * Implementa Observable per notificare quando le preferenze vengono salvate.
  */
 @Singleton
-public class PreferencesModel implements Observable {
+public class PreferencesModel implements PreferencesModelInterface, Observable {
 
-    private final ch.supsi.fscli.backend.application.preferences.PreferencesController backendPreferences;
+    private final ch.supsi.fscli.backend.application.preferences.PreferencesControllerInterface backendPreferences;
     private final ObservableSupport observableSupport;
 
     @Inject
     public PreferencesModel() {
         // Ottieni PreferencesController tramite dependency injection
-        this.backendPreferences = BackendInjector.getInstance(ch.supsi.fscli.backend.application.preferences.PreferencesController.class);
+        this.backendPreferences = BackendInjector.getInstance(ch.supsi.fscli.backend.application.preferences.PreferencesControllerInterface.class);
         this.observableSupport = new ObservableSupport(this);
     }
 
+    @Override
     public Object getPreference(String key) {
         return backendPreferences.getPreference(key);
     }
 
+    @Override
     public void setPreference(String key, Object value) {
         backendPreferences.setPreference(key, value);
     }
@@ -34,6 +36,7 @@ public class PreferencesModel implements Observable {
      * Salva le preferenze nel backend e notifica gli observer.
      * Include il percorso del file nel payload dell'evento.
      */
+    @Override
     public void savePreferences() {
         backendPreferences.savePreferences();
 
@@ -47,6 +50,7 @@ public class PreferencesModel implements Observable {
     /**
      * Notifica gli observer che l'utente ha annullato le modifiche alle preferenze.
      */
+    @Override
     public void notifyCancelled() {
         observableSupport.notifyObservers(new ObserverEvent(EventType.PREFERENCES_CANCELLED, null));
     }

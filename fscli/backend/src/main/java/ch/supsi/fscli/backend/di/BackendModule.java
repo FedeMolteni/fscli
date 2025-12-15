@@ -2,14 +2,20 @@ package ch.supsi.fscli.backend.di;
 
 import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
 import ch.supsi.fscli.backend.application.commands.CommandController;
+import ch.supsi.fscli.backend.application.commands.CommandControllerInterface;
+import ch.supsi.fscli.backend.application.filesystem.FileSystemBusinessInterface;
 import ch.supsi.fscli.backend.application.persistence.PersistanceBusinessInterface;
 import ch.supsi.fscli.backend.application.persistence.PersistanceController;
+import ch.supsi.fscli.backend.application.persistence.PersistanceControllerInterface;
 import ch.supsi.fscli.backend.application.pom.PomInformationBusinessInterface;
 import ch.supsi.fscli.backend.application.pom.PomInformationController;
+import ch.supsi.fscli.backend.application.pom.PomInformationControllerInterface;
 import ch.supsi.fscli.backend.application.preferences.PreferencesBusinessInterface;
 import ch.supsi.fscli.backend.application.preferences.PreferencesController;
+import ch.supsi.fscli.backend.application.preferences.PreferencesControllerInterface;
 import ch.supsi.fscli.backend.application.translations.TranslationsBusinessInterface;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
+import ch.supsi.fscli.backend.application.translations.TranslationsControllerInterface;
 import ch.supsi.fscli.backend.business.commands.CommandModel;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import ch.supsi.fscli.backend.business.persistence.PersistanceModel;
@@ -45,15 +51,14 @@ public class BackendModule extends AbstractModule {
         bind(PreferencesDataAccessInterface.class).to(PreferencesPropertiesDataAccess.class).in(Singleton.class);
         bind(TranslationsDataAccessInterface.class).to(TranslationsPropertiesDataAccess.class).in(Singleton.class);
 
-        // 3. Core/Shared Objects
-        bind(FileSystem.class).in(Singleton.class);
+        // 3. Core/Shared Objects (FileSystem binds to its Business Interface)
+        bind(FileSystemBusinessInterface.class).to(FileSystem.class).in(Singleton.class);
 
-        // 4. Controllers (Bindati esplicitamente come Singleton se necessario, o lasciati al JIT di Guice)
-        // È utile bindarli se vogliamo essere sicuri che siano Singleton
-        bind(CommandController.class).in(Singleton.class);
-        bind(PersistanceController.class).in(Singleton.class);
-        bind(PomInformationController.class).in(Singleton.class);
-        bind(PreferencesController.class).in(Singleton.class);
-        bind(TranslationsController.class).in(Singleton.class);
+        // 4. Application Layer Controllers (Interface -> Controller Implementation)
+        bind(CommandControllerInterface.class).to(CommandController.class).in(Singleton.class);
+        bind(PersistanceControllerInterface.class).to(PersistanceController.class).in(Singleton.class);
+        bind(PomInformationControllerInterface.class).to(PomInformationController.class).in(Singleton.class);
+        bind(PreferencesControllerInterface.class).to(PreferencesController.class).in(Singleton.class);
+        bind(TranslationsControllerInterface.class).to(TranslationsController.class).in(Singleton.class);
     }
 }

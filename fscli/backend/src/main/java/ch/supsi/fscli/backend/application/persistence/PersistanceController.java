@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 
 import java.io.IOException;
 
-public class PersistanceController {
+public class PersistanceController implements PersistanceControllerInterface {
 
     private final PersistanceBusinessInterface persistenceModel;
 
@@ -19,6 +19,7 @@ public class PersistanceController {
      * @param filePath Il percorso assoluto del file dove salvare il filesystem.
      * @throws IOException Se si verifica un errore durante la scrittura del file.
      */
+    @Override
     public void saveFileSystem(String filePath) throws IOException {
         this.persistenceModel.saveFileSystem(filePath);
     }
@@ -30,6 +31,7 @@ public class PersistanceController {
      * @param filePath Il percorso assoluto del file da cui caricare il filesystem.
      * @throws IOException Se si verifica un errore durante la lettura del file.
      */
+    @Override
     public void loadFileSystem(String filePath) throws IOException {
         this.persistenceModel.loadFileSystem(filePath);
     }

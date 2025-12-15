@@ -1,9 +1,6 @@
 package ch.supsi.fscli.frontend.di;
 
-import ch.supsi.fscli.frontend.model.FileSystemModel;
-import ch.supsi.fscli.frontend.model.PreferencesModel;
-import ch.supsi.fscli.frontend.model.TranslationsModel;
-import ch.supsi.fscli.frontend.model.InformationModel;
+import ch.supsi.fscli.frontend.model.*;
 import com.google.inject.AbstractModule;
 import com.google.inject.Singleton;
 
@@ -15,10 +12,10 @@ public class ModelModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        // Bind models as singletons
-        bind(FileSystemModel.class).in(Singleton.class);
-        bind(PreferencesModel.class).in(Singleton.class);
-        bind(TranslationsModel.class).in(Singleton.class);
-        bind(InformationModel.class).in(Singleton.class);
+        // Bind model interfaces to implementations as singletons
+        bind(FileSystemModelInterface.class).to(FileSystemModel.class).in(Singleton.class);
+        bind(PreferencesModelInterface.class).to(PreferencesModel.class).in(Singleton.class);
+        bind(TranslationsModelInterface.class).to(TranslationsModel.class).in(Singleton.class);
+        bind(InformationModelInterface.class).to(InformationModel.class).in(Singleton.class);
     }
 }

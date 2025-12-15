@@ -1,12 +1,13 @@
 package ch.supsi.fscli.backend.business.filesystem;
 
+import ch.supsi.fscli.backend.application.filesystem.FileSystemBusinessInterface;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 import java.util.List;
 
 @Singleton
-public class FileSystem {
+public class FileSystem implements FileSystemBusinessInterface {
     private static FileSystem myself;
 
     // SOLID Refactoring: Components with Single Responsibilities
@@ -57,6 +58,12 @@ public class FileSystem {
         return (DirectoryNode) inodeManager.getInode(rootId);
     }
 
+    @Override
+    public DirectoryNode getRoot() {
+        return getRootDirectory();
+    }
+
+    @Override
     public DirectoryNode getCurrentDirectory() {
         return (DirectoryNode) inodeManager.getInode(currentDirectoryId);
     }
@@ -64,6 +71,7 @@ public class FileSystem {
     /**
      * Sets the current working directory.
      */
+    @Override
     public void setCurrentDirectory(DirectoryNode directory) {
         if (directory != null) {
             this.currentDirectoryId = directory.getId();
@@ -263,6 +271,7 @@ public class FileSystem {
      *
      * SOLID: Delegates to InodeManager for storage management
      */
+    @Override
     public void reset() {
         inodeManager.clear();
 

@@ -7,7 +7,7 @@ import com.google.inject.Inject;
 
 import java.util.Arrays;
 
-public final class CommandController {
+public final class CommandController implements CommandControllerInterface {
 
     private final FileSystem fileSystem;
     private final CommandBusinessInterface commandModel;
@@ -23,6 +23,7 @@ public final class CommandController {
         this.translationsModel = translationsModel;
     }
 
+    @Override
     public String processCommand(String in) {
         if (in == null || in.isEmpty()) {
             return null;

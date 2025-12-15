@@ -1,6 +1,6 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.application.persistence.PersistanceController;
+import ch.supsi.fscli.backend.application.persistence.PersistanceControllerInterface;
 import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import com.google.inject.Inject;
@@ -12,12 +12,12 @@ import java.io.File;
 import java.io.IOException;
 
 @Singleton
-public class SaveFileSystemController {
+public class SaveFileSystemController implements SaveFileSystemControllerInterface {
 
     private final TranslationController translationsController;
     private final FileSystemModel fileSystemModel;
     private final FeedbackController feedbackController;
-    private final PersistanceController persistanceController;
+    private final PersistanceControllerInterface persistanceController;
 
     @Inject
     public SaveFileSystemController(
@@ -27,13 +27,14 @@ public class SaveFileSystemController {
         this.translationsController = translationsController;
         this.fileSystemModel = fileSystemModel;
         this.feedbackController = feedbackController;
-        this.persistanceController = BackendInjector.getInstance(PersistanceController.class);
+        this.persistanceController = BackendInjector.getInstance(PersistanceControllerInterface.class);
     }
 
     /**
      * Salva il filesystem. Se è già stato salvato prima, salva nello stesso file.
      * Altrimenti, chiama handleSaveAs per chiedere dove salvare.
      */
+    @Override
     public void handleSave() {
         String currentPath = fileSystemModel.getCurrentFilePath();
 
@@ -49,6 +50,7 @@ public class SaveFileSystemController {
     /**
      * Salva il filesystem chiedendo sempre dove salvare (Save As).
      */
+    @Override
     public void handleSaveAs() {
         // Crea il FileChooser
         FileChooser fileChooser = new FileChooser();

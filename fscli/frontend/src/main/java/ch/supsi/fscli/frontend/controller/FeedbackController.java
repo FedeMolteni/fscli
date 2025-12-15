@@ -7,7 +7,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 @Singleton
-public class FeedbackController {
+public class FeedbackController implements FeedbackControllerInterface {
 
     private final TranslationsModel translations;
     private final FeedbackView feedbackView;
@@ -18,6 +18,7 @@ public class FeedbackController {
         this.feedbackView = feedbackView;
     }
 
+    @Override
     public void appendLocalizedMessage(String key) {
         String message = translations.translate(key);
         feedbackView.appendMessage(message);
@@ -28,6 +29,7 @@ public class FeedbackController {
      *
      * @param message - il messaggio da visualizzare
      */
+    @Override
     public void appendMessage(String message) {
         feedbackView.appendMessage(message);
     }

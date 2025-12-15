@@ -5,7 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 @Singleton
-public class FileSystemController implements EventHandler {
+public class FileSystemController implements FileSystemControllerInterface {
 
     private final FileSystemModel fileSystemModel;
 
@@ -19,6 +19,7 @@ public class FileSystemController implements EventHandler {
      * @param s - user's input in text area
      * @return the output of the command or null if no valid expression was found
      */
+    @Override
     public String processCommand(String s) {
         if (s == null || s.isEmpty()) {
             return null;

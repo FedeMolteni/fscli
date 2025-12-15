@@ -15,7 +15,7 @@ import com.google.inject.Singleton;
  */
 @Deprecated
 @Singleton
-public class OutputController {
+public class OutputController implements OutputControllerInterface {
 
     private final OutputViewFxml outputViewFxml;
 
@@ -28,6 +28,7 @@ public class OutputController {
      * Show a message in the output area
      * @param s - message to be shown
      */
+    @Override
     public void showMessage(String s) {
         if (s == null || s.isEmpty()) {
             return;

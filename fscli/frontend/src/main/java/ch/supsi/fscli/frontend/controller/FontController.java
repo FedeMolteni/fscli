@@ -7,7 +7,7 @@ import javafx.scene.Node;
 import java.util.Locale;
 
 @Singleton
-public final class FontController {
+public final class FontController implements FontControllerInterface {
 
     private static final String DEFAULT_FONT_FAMILY = "Arial";
     private static final double DEFAULT_FONT_SIZE = 14.0;
@@ -19,6 +19,7 @@ public final class FontController {
         this.preferencesController = preferencesController;
     }
 
+    @Override
     public void applyFont(Node node, String fontFamily, double fontSize) {
         if (node == null) {
             return;
@@ -38,6 +39,7 @@ public final class FontController {
      * @param node
      * @param viewName
      */
+    @Override
     public void applyFont(Node node, String viewName) {
 
         String fontFamily = DEFAULT_FONT_FAMILY;

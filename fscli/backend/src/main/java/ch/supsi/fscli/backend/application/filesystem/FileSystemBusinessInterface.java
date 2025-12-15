@@ -6,5 +6,9 @@ public interface FileSystemBusinessInterface {
     DirectoryNode getRoot();
     DirectoryNode getCurrentDirectory();
     void setCurrentDirectory(DirectoryNode directory);
-    // Altri metodi di business (es. createDirectory, ecc.)
+
+    /**
+     * Resets the filesystem to its initial state.
+     */
+    void reset();
 }

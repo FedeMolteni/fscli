@@ -6,7 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 @Singleton
-public class InformationController {
+public class InformationController implements InformationControllerInterface {
     private final InformationModel informationModel;
 
     @Inject
@@ -14,6 +14,7 @@ public class InformationController {
         this.informationModel = informationModel;
     }
 
+    @Override
     public String getBackendVersion(){
         return informationModel.getBackendVersion();
     }

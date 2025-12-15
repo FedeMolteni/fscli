@@ -7,7 +7,7 @@ import com.google.inject.Singleton;
 import java.util.List;
 
 @Singleton
-public class TranslationsController {
+public class TranslationsController implements TranslationsControllerInterface {
 
     private final TranslationsBusinessInterface translationsModel;
 
@@ -32,10 +32,12 @@ public class TranslationsController {
      *
      * @return String
      */
+    @Override
     public String translate(String key) {
         return this.translationsModel.translate(key);
     }
 
+    @Override
     public List<String> getSupportedLanguageTags() {
         return this.translationsModel.getSupportedLanguageTags();
     }
