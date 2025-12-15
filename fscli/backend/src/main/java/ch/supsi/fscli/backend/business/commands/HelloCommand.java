@@ -1,19 +1,17 @@
 package ch.supsi.fscli.backend.business.commands;
 
-import ch.supsi.fscli.backend.application.commands.CommandBusinessInterface;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+import com.google.inject.Inject;
 
 public final class HelloCommand implements ICommand {
 
     private String[] args;
-
-    private final CommandBusinessInterface commandModel;
     private final TranslationsController translationsController;
 
-    public HelloCommand() {
-        commandModel = CommandModel.getInstance();
-        translationsController = TranslationsController.getInstance();
+    @Inject
+    public HelloCommand(TranslationsController translationsController) {
+        this.translationsController = translationsController;
     }
 
     @Override
@@ -32,6 +30,11 @@ public final class HelloCommand implements ICommand {
     @Override
     public String getSynopsis() {
         return translationsController.translate("command.hello.synopsis");
+    }
+
+    @Override
+    public String getUsage() {
+        return translationsController.translate("command.usage.prefix") + " " + getSynopsis();
     }
 
 }

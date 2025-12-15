@@ -2,6 +2,8 @@ package ch.supsi.fscli.backend.application.commands;
 
 import ch.supsi.fscli.backend.business.commands.ICommand;
 
+import java.util.Map;
+
 public interface CommandBusinessInterface {
 
     /**
@@ -11,5 +13,11 @@ public interface CommandBusinessInterface {
      * @return the command instance, null if no command with the specified alias was found
      */
     ICommand createCommand(String alias, String[] args);
+
+    /**
+     * Returns the map of available commands
+     * @return an unmodifiable map of command aliases to command classes
+     */
+    Map<String, Class<? extends ICommand>> getCommands();
 
 }

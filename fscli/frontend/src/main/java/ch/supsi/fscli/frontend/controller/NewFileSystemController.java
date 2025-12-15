@@ -1,23 +1,38 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.business.filesystem.FileSystem;
-import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.backend.application.filesystem.FileSystemBusinessInterface;
+import ch.supsi.fscli.backend.di.BackendInjector;
+import ch.supsi.fscli.frontend.model.AbstractModelInterface;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
 import ch.supsi.fscli.frontend.view.OutputViewFxml;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
-public class NewFileSystemController {
+@Singleton
+public class NewFileSystemController implements NewFileSystemControllerInterface {
 
-    private static NewFileSystemController myself;
+    private final FileSystemModel fileSystemModel;
+    private final OutputViewFxml outputView;
+    private final LogViewFxml logView;
+    private final CommandLineViewFxml commandLineView;
+    private final FeedbackController feedbackController;
+    private final FileSystemBusinessInterface fileSystem;
 
-    private NewFileSystemController() {}
-
-    public static NewFileSystemController getInstance() {
-        if (myself == null) {
-            myself = new NewFileSystemController();
-        }
-        return myself;
+    @Inject
+    public NewFileSystemController(
+            FileSystemModel fileSystemModel,
+            OutputViewFxml outputView,
+            LogViewFxml logView,
+            CommandLineViewFxml commandLineView,
+            FeedbackController feedbackController) {
+        this.fileSystemModel = fileSystemModel;
+        this.outputView = outputView;
+        this.logView = logView;
+        this.commandLineView = commandLineView;
+        this.feedbackController = feedbackController;
+        this.fileSystem = BackendInjector.getInstance(FileSystemBusinessInterface.class);
     }
 
     /**
@@ -26,12 +41,12 @@ public class NewFileSystemController {
      *
      * @param model - il model da resettare
      */
-    public void handleNew(AbstractModel model) {
-        // Resetta il filesystem
-        FileSystem.getInstance().reset();
+    @Override
+    public void handleNew(AbstractModelInterface model) {
+        // Resetta il filesystem usando dependency injection
+        fileSystem.reset();
 
         // Resetta il percorso del file corrente (nuovo filesystem non salvato)
-        FileSystemModel fileSystemModel = FileSystemModel.getInstance();
         fileSystemModel.setCurrentFilePath(null);
 
         // Resetta il flag delle modifiche non salvate
@@ -40,15 +55,13 @@ public class NewFileSystemController {
         }
 
         // Pulisce output e log dai messaggi placeholder
-        OutputViewFxml.getInstance().clear();
-        LogViewFxml.getInstance().clear();
+        outputView.clear();
+        logView.clear();
 
         // Abilita i componenti di input
-        CommandLineViewFxml commandLineView = CommandLineViewFxml.getInstance();
         commandLineView.enableInputComponents();
 
         // Log dell'operazione
-        FeedbackController feedbackController = FeedbackController.getInstance();
         feedbackController.appendLocalizedMessage("log.newFileSystem");
     }
 }

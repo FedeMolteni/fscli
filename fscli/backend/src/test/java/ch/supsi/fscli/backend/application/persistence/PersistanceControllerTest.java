@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.application.persistence;
 
+import ch.supsi.fscli.backend.TestInjector;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
@@ -27,14 +28,16 @@ class PersistanceControllerTest {
 
     @BeforeEach
     void setUp() {
+        TestInjector.reset();
         // Reset the filesystem before each test
-        FileSystem.getInstance().reset();
+        FileSystem fs = TestInjector.getInstance(FileSystem.class);
+        fs.reset();
     }
 
     @Test
     void testSaveAndLoadFileSystem() throws IOException {
         // Setup: Create a filesystem structure using the business layer
-        FileSystem fs = FileSystem.getInstance();
+        FileSystem fs = TestInjector.getInstance(FileSystem.class);
         DirectoryNode root = fs.getRootDirectory();
 
         // Create directories and files
@@ -50,7 +53,7 @@ class PersistanceControllerTest {
         int reportId = report.getId();
 
         // Save the filesystem
-        PersistanceController controller = PersistanceController.getInstance();
+        PersistanceController controller = TestInjector.getInstance(PersistanceController.class);
         File testFile = tempDir.resolve("test-filesystem.json").toFile();
         String filePath = testFile.getAbsolutePath();
 
@@ -91,7 +94,7 @@ class PersistanceControllerTest {
     @Test
     void testHardLinkPreservation() throws IOException {
         // Setup: Create a filesystem with hard links
-        FileSystem fs = FileSystem.getInstance();
+        FileSystem fs = TestInjector.getInstance(FileSystem.class);
         DirectoryNode root = fs.getRootDirectory();
 
         DirectoryNode dir1 = fs.createDirectory(root, "dir1");
@@ -112,7 +115,7 @@ class PersistanceControllerTest {
         assertEquals(3, sharedFile.getLinkCount(), "Shared file should have link count of 3");
 
         // Save
-        PersistanceController controller = PersistanceController.getInstance();
+        PersistanceController controller = TestInjector.getInstance(PersistanceController.class);
         File testFile = tempDir.resolve("test-hardlinks.json").toFile();
         String filePath = testFile.getAbsolutePath();
 
@@ -147,9 +150,9 @@ class PersistanceControllerTest {
     @Test
     void testEmptyFileSystem() throws IOException {
         // Test saving and loading an empty filesystem (just root)
-        FileSystem fs = FileSystem.getInstance();
+        FileSystem fs = TestInjector.getInstance(FileSystem.class);
 
-        PersistanceController controller = PersistanceController.getInstance();
+        PersistanceController controller = TestInjector.getInstance(PersistanceController.class);
         File testFile = tempDir.resolve("test-empty.json").toFile();
         String filePath = testFile.getAbsolutePath();
 

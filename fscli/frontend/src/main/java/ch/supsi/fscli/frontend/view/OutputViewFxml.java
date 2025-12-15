@@ -1,20 +1,28 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.backend.business.commands.ICommand;
+import ch.supsi.fscli.backend.application.commands.CommandConstants;
+import ch.supsi.fscli.frontend.controller.FontController;
 import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
 import ch.supsi.fscli.frontend.model.AbstractModel;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.observer.*;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 
+import javax.swing.*;
+
+@Singleton
 public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigurable, Observer {
 
-    private static OutputViewFxml myself;
-
     private String message;
+    private final FileSystemModel fileSystemModel;
+    private final FontController fontController;
+    private final Parent root;
 
     @FXML
     private ScrollPane outputScrollPane;
@@ -22,19 +30,17 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
     @FXML
     private TextArea outputArea;
 
-    private OutputViewFxml() {}
-
-    public static OutputViewFxml getInstance() {
-        if (myself == null) {
-            myself = new OutputViewFxml();
-            FxmlViewLoader.getInstance().load(myself, "/output.fxml");
-        }
-
-        return myself;
+    @Inject
+    public OutputViewFxml(FxmlViewLoader fxmlViewLoader, FileSystemModel fileSystemModel, FontController fontController) {
+        this.fontController = fontController;
+        this.fileSystemModel = fileSystemModel;
+        this.root = fxmlViewLoader.load(this, "/output.fxml");
     }
 
     @Override
     public void initialize(AbstractModel model) {
+        fontController.applyFont(root, "output");
+
         applyVisibleLinesFromPreferences();
 
         createBehaviour();
@@ -72,8 +78,8 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
 
     @Override
     public void registerObservers() {
-        FileSystemModel.getInstance().addObserver(this);
-        System.out.println(getClass().getSimpleName() + " registered as observer on FileSystemModel.getInstance()");
+        fileSystemModel.addObserver(this);
+        System.out.println(getClass().getSimpleName() + " registered as observer on FileSystemModel");
     }
 
     @Override
@@ -81,7 +87,7 @@ public class OutputViewFxml implements UncontrolledFxView, VisibleLinesConfigura
         // Reagisce agli eventi COMMAND_EXECUTED
         if (event.getType() == EventType.COMMAND_EXECUTED) {
             String output = (String) event.getPayload();
-            if (ICommand.CLEAR_OUTPUT_TOKEN.equals(output)) {
+            if (CommandConstants.CLEAR_OUTPUT_TOKEN.equals(output)) {
                 clear();
                 return;
             }

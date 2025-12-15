@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.application.preferences;
 
+import ch.supsi.fscli.backend.TestInjector;
 import ch.supsi.fscli.backend.business.preferences.PreferencesConstants;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -11,7 +12,6 @@ import org.junit.jupiter.api.TestMethodOrder;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
@@ -39,31 +39,8 @@ class PreferencesControllerTest {
     private static Properties originalPropertiesBackup;
 
     @BeforeAll
-    static void setUp() throws IOException, NoSuchFieldException, IllegalAccessException {
-        // Reset del singleton PreferencesController per garantire test isolati
-        Field controllerInstance = PreferencesController.class.getDeclaredField("myself");
-        controllerInstance.setAccessible(true);
-        controllerInstance.set(null, null);
-
-        // Reset del singleton PreferencesModel
-        try {
-            Class<?> modelClass = Class.forName("ch.supsi.fscli.backend.business.preferences.PreferencesModel");
-            Field modelInstance = modelClass.getDeclaredField("myself");
-            modelInstance.setAccessible(true);
-            modelInstance.set(null, null);
-        } catch (ClassNotFoundException e) {
-            System.err.println("Impossibile resettare PreferencesModel: " + e.getMessage());
-        }
-
-        // Reset del singleton PreferencesPropertiesDataAccess
-        try {
-            Class<?> daoClass = Class.forName("ch.supsi.fscli.backend.dataaccess.preferences.PreferencesPropertiesDataAccess");
-            Field daoInstance = daoClass.getDeclaredField("dao");
-            daoInstance.setAccessible(true);
-            daoInstance.set(null, null);
-        } catch (ClassNotFoundException e) {
-            System.err.println("Impossibile resettare PreferencesPropertiesDataAccess: " + e.getMessage());
-        }
+    static void setUp() throws IOException {
+        TestInjector.reset();
 
         // Esegui un backup delle preferenze utente reali (se esistono)
         originalPropertiesBackup = new Properties();
@@ -78,8 +55,8 @@ class PreferencesControllerTest {
             System.out.println("Test Setup: Nessun file di preferenze trovato. Se ne creerà uno nuovo.");
         }
 
-        // Ottieni l'istanza del controller DOPO aver resettato i singleton
-        preferencesController = PreferencesController.getInstance();
+        // Ottieni l'istanza del controller usando TestInjector
+        preferencesController = TestInjector.getInstance(PreferencesController.class);
     }
 
     @AfterAll
@@ -181,4 +158,44 @@ class PreferencesControllerTest {
         Object languageTag = preferencesController.getPreference("language-tag");
         assertNotNull(languageTag, "La preferenza 'language-tag' dovrebbe esistere (da default)");
     }
+
+    @Test
+    @Order(5)
+    void testInvalidValuesFallbackToDefaults() throws Exception {
+
+        Properties invalidPrefs = new Properties();
+        invalidPrefs.setProperty("language-tag", "fr-FR");          // NON supportata
+        invalidPrefs.setProperty("commandline.columns", "pippo");   // non numerico
+        invalidPrefs.setProperty("log.visible-lines", "1");         // < 3
+        invalidPrefs.setProperty("output.visible-lines", "2");      // < 3
+        invalidPrefs.setProperty("log.font-size", "abc");           // non numerico
+
+        if (!Files.exists(preferencesDirPath)) {
+            Files.createDirectories(preferencesDirPath);
+        }
+
+        try (FileOutputStream out = new FileOutputStream(preferencesFilePath.toFile())) {
+            invalidPrefs.store(out, "Invalid preferences for test");
+        }
+
+        // Reset dell'injector per ricreare tutte le istanze e ricaricare le preferenze
+        TestInjector.reset();
+        preferencesController = TestInjector.getInstance(PreferencesController.class);
+
+        assertEquals("en-US",
+                preferencesController.getPreference("language-tag"));
+
+        assertEquals("50",
+                preferencesController.getPreference("commandline.columns"));
+
+        assertEquals("5",
+                preferencesController.getPreference("log.visible-lines"));
+
+        assertEquals("5",
+                preferencesController.getPreference("output.visible-lines"));
+
+        assertEquals("14",
+                preferencesController.getPreference("log.font-size"));
+    }
+
 }

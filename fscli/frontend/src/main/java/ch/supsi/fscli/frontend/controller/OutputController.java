@@ -1,6 +1,8 @@
 package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.frontend.view.OutputViewFxml;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 /**
  * Controller per la gestione dell'output.
@@ -12,29 +14,21 @@ import ch.supsi.fscli.frontend.view.OutputViewFxml;
  *             non è più necessario per il normale flusso dell'applicazione.
  */
 @Deprecated
-public class OutputController {
-
-    private static OutputController myself;
+@Singleton
+public class OutputController implements OutputControllerInterface {
 
     private final OutputViewFxml outputViewFxml;
 
-    private OutputController() {
-        outputViewFxml = OutputViewFxml.getInstance();
-    }
-
-    public static OutputController getInstance() {
-        if (myself == null) {
-            myself = new OutputController();
-            FxmlViewLoader.getInstance().load(myself, "/commandline.fxml");
-        }
-
-        return myself;
+    @Inject
+    public OutputController(OutputViewFxml outputViewFxml) {
+        this.outputViewFxml = outputViewFxml;
     }
 
     /**
      * Show a message in the output area
      * @param s - message to be shown
      */
+    @Override
     public void showMessage(String s) {
         if (s == null || s.isEmpty()) {
             return;

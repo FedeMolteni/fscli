@@ -1,22 +1,16 @@
 package ch.supsi.fscli.backend.application.persistence;
 
-import ch.supsi.fscli.backend.business.persistence.PersistanceModel;
+import com.google.inject.Inject;
+
 import java.io.IOException;
 
-public class PersistanceController {
-    private static PersistanceController myself;
+public class PersistanceController implements PersistanceControllerInterface {
 
-    private final PersistanceBusinessInterface persistanceModel;
+    private final PersistanceBusinessInterface persistenceModel;
 
-    protected PersistanceController() {
-        this.persistanceModel = PersistanceModel.getInstance();
-    }
-
-    public static PersistanceController getInstance() {
-        if (myself == null) {
-            myself = new PersistanceController();
-        }
-        return myself;
+    @Inject
+    public PersistanceController(PersistanceBusinessInterface persistanceModel) {
+        this.persistenceModel = persistanceModel;
     }
 
     /**
@@ -25,8 +19,9 @@ public class PersistanceController {
      * @param filePath Il percorso assoluto del file dove salvare il filesystem.
      * @throws IOException Se si verifica un errore durante la scrittura del file.
      */
+    @Override
     public void saveFileSystem(String filePath) throws IOException {
-        this.persistanceModel.saveFileSystem(filePath);
+        this.persistenceModel.saveFileSystem(filePath);
     }
 
     /**
@@ -36,7 +31,8 @@ public class PersistanceController {
      * @param filePath Il percorso assoluto del file da cui caricare il filesystem.
      * @throws IOException Se si verifica un errore durante la lettura del file.
      */
+    @Override
     public void loadFileSystem(String filePath) throws IOException {
-        this.persistanceModel.loadFileSystem(filePath);
+        this.persistenceModel.loadFileSystem(filePath);
     }
 }

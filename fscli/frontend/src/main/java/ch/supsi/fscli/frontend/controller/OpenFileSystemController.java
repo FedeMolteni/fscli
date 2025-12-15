@@ -1,27 +1,38 @@
 package ch.supsi.fscli.frontend.controller;
 
-import ch.supsi.fscli.backend.business.persistence.PersistanceModel;
-import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.backend.application.persistence.PersistanceControllerInterface;
+import ch.supsi.fscli.backend.di.BackendInjector;
+import ch.supsi.fscli.frontend.model.AbstractModelInterface;
 import ch.supsi.fscli.frontend.model.FileSystemModel;
 import ch.supsi.fscli.frontend.view.CommandLineViewFxml;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
 
-public class OpenFileSystemController {
+@Singleton
+public class OpenFileSystemController implements OpenFileSystemControllerInterface {
 
-    private static OpenFileSystemController myself;
-    private final TranslationController translationsController = TranslationController.getInstance();
+    private final TranslationController translationsController;
+    private final FileSystemModel fileSystemModel;
+    private final CommandLineViewFxml commandLineView;
+    private final FeedbackController feedbackController;
+    private final PersistanceControllerInterface persistanceController;
 
-    private OpenFileSystemController() {}
-
-    public static OpenFileSystemController getInstance() {
-        if (myself == null) {
-            myself = new OpenFileSystemController();
-        }
-        return myself;
+    @Inject
+    public OpenFileSystemController(
+            TranslationController translationsController,
+            FileSystemModel fileSystemModel,
+            CommandLineViewFxml commandLineView,
+            FeedbackController feedbackController) {
+        this.translationsController = translationsController;
+        this.fileSystemModel = fileSystemModel;
+        this.commandLineView = commandLineView;
+        this.feedbackController = feedbackController;
+        this.persistanceController = BackendInjector.getInstance(PersistanceControllerInterface.class);
     }
 
     /**
@@ -30,7 +41,8 @@ public class OpenFileSystemController {
      *
      * @param model - il model da aggiornare
      */
-    public void handleOpen(AbstractModel model) {
+    @Override
+    public void handleOpen(AbstractModelInterface model) {
         // Crea il FileChooser
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle(translationsController.translate("menu.open.title"));
@@ -51,13 +63,11 @@ public class OpenFileSystemController {
         // Se l'utente ha selezionato un file
         if (selectedFile != null) {
             try {
-                // Carica il filesystem
-                PersistanceModel persistanceModel = PersistanceModel.getInstance();
+                // Carica il filesystem usando dependency injection
                 String filePath = selectedFile.getAbsolutePath();
-                persistanceModel.loadFileSystem(filePath);
+                persistanceController.loadFileSystem(filePath);
 
                 // Imposta il percorso del file corrente
-                FileSystemModel fileSystemModel = FileSystemModel.getInstance();
                 fileSystemModel.setCurrentFilePath(filePath);
 
                 // Resetta il flag delle modifiche non salvate
@@ -66,20 +76,15 @@ public class OpenFileSystemController {
                 }
 
                 // Abilita i componenti di input
-                CommandLineViewFxml commandLineView = CommandLineViewFxml.getInstance();
                 commandLineView.enableInputComponents();
 
                 // Log dell'operazione
-                FeedbackController feedbackController = FeedbackController.getInstance();
-                TranslationController translationController = TranslationController.getInstance();
-                String message = translationController.translate("log.openedFileSystem") + " " + selectedFile.getName();
+                String message = translationsController.translate("log.openedFileSystem") + " " + selectedFile.getName();
                 feedbackController.appendMessage(message);
 
             } catch (IOException e) {
                 // Gestione errore
-                FeedbackController feedbackController = FeedbackController.getInstance();
-                TranslationController translationController = TranslationController.getInstance();
-                String errorMessage = translationController.translate("error.openFileSystem") + " " + e.getMessage();
+                String errorMessage = translationsController.translate("error.openFileSystem") + " " + e.getMessage();
                 feedbackController.appendMessage(errorMessage);
             }
         }

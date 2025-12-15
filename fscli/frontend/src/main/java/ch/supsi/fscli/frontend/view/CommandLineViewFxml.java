@@ -1,14 +1,14 @@
 package ch.supsi.fscli.frontend.view;
 
-import ch.supsi.fscli.frontend.controller.EventHandler;
-import ch.supsi.fscli.frontend.controller.FileSystemController;
-import ch.supsi.fscli.frontend.controller.FxmlViewLoader;
-import ch.supsi.fscli.frontend.controller.PreferencesController;
+import ch.supsi.fscli.frontend.controller.*;
 import ch.supsi.fscli.frontend.model.AbstractModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -19,11 +19,13 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextBoundsType;
 
+@Singleton
 public class CommandLineViewFxml implements ControlledFxView {
 
-    private static CommandLineViewFxml myself;
-
     private FileSystemController fileSystemController;
+    private final PreferencesController preferencesController;
+    private final FontController fontController;
+    private final Parent root;
 
     @FXML
     private HBox commandLinePane;
@@ -37,22 +39,19 @@ public class CommandLineViewFxml implements ControlledFxView {
     @FXML
     private Button enter;
 
-    private CommandLineViewFxml() {
-        // OutputController non più necessario - OutputViewFxml è ora un Observer
-    }
-
-    public static CommandLineViewFxml getInstance() {
-        if (myself == null) {
-            myself = new CommandLineViewFxml();
-            FxmlViewLoader.getInstance().load(myself, "/commandline.fxml");
-        }
-
-        return myself;
+    @Inject
+    public CommandLineViewFxml(FxmlViewLoader fxmlViewLoader, PreferencesController preferencesController, FontController fontController) {
+        this.fontController = fontController;
+        this.preferencesController = preferencesController;
+        this.root = fxmlViewLoader.load(this, "/commandline.fxml");
     }
 
     @Override
     public void initialize(EventHandler eventHandler, AbstractModel model) {
         fileSystemController = (FileSystemController) eventHandler;
+
+        fontController.applyFont(root, "commandline");
+
         createBehaviour();
         // Disabilita i componenti di input all'avvio
         disableInputComponents();
@@ -74,7 +73,7 @@ public class CommandLineViewFxml implements ControlledFxView {
         });
 
         try {
-            Object columnPref = PreferencesController.getInstance().getPreference("commandline.columns");
+            Object columnPref = preferencesController.getPreference("commandline.columns");
             int columns = 50; // Fallback value (matches the original FXML)
             if (columnPref != null) {
                 columns = Integer.parseInt(columnPref.toString());

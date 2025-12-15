@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.integration;
 
+import ch.supsi.fscli.backend.TestInjector;
 import ch.supsi.fscli.backend.business.port.TranslationsDataAccessInterface;
 import ch.supsi.fscli.backend.dataaccess.translations.TranslationsPropertiesDataAccess;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,7 +28,8 @@ class TranslationsCompletenessTest {
 
     @BeforeAll
     static void setUp() {
-        translationsDAO = TranslationsPropertiesDataAccess.getInstance();
+        TestInjector.reset();
+        translationsDAO = TestInjector.getInstance(TranslationsPropertiesDataAccess.class);
         supportedLanguages = translationsDAO.getSupportedLanguageTags();
 
         // Carica il file di properties di default

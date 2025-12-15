@@ -2,6 +2,8 @@ package ch.supsi.fscli.backend.dataaccess.preferences;
 
 import ch.supsi.fscli.backend.business.port.PreferencesDataAccessInterface;
 import ch.supsi.fscli.backend.business.preferences.PreferencesConstants;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -11,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
+@Singleton
 public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInterface {
 
     // Usa costanti condivise!!!!
@@ -22,21 +25,11 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
 
     private static final String preferencesFile = PreferencesConstants.PREFERENCES_FILENAME;
 
-    public static PreferencesPropertiesDataAccess dao;
+    private Properties userPreferences;
 
-    private static Properties userPreferences;
-
-    // protected default constructor to avoid a new instance being requested from clients
-    protected PreferencesPropertiesDataAccess() {}
-
-    // singleton instantiation of this data access object
-    // guarantees only a single instance exists in the life of the application
-    public static PreferencesPropertiesDataAccess getInstance() {
-        if (dao == null) {
-            dao = new PreferencesPropertiesDataAccess();
-        }
-
-        return dao;
+    @Inject
+    public PreferencesPropertiesDataAccess() {
+        // Dependency injection constructor
     }
 
     private Path getUserPreferencesDirectoryPath() {

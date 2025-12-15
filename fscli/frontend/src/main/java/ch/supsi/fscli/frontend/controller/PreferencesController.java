@@ -1,37 +1,35 @@
 package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.frontend.model.PreferencesModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 /**
  * Controller per la gestione delle preferenze.
  * Delega al PreferencesModel per le operazioni sulle preferenze.
  */
-public class PreferencesController {
-
-    private static PreferencesController instance;
+@Singleton
+public class PreferencesController implements PreferencesControllerInterface {
 
     private final PreferencesModel preferencesModel;
 
-    private PreferencesController() {
-        this.preferencesModel = PreferencesModel.getInstance();
+    @Inject
+    public PreferencesController(PreferencesModel preferencesModel) {
+        this.preferencesModel = preferencesModel;
     }
 
-    public static PreferencesController getInstance() {
-        if (instance == null) {
-            instance = new PreferencesController();
-        }
-        return instance;
-    }
-
+    @Override
     public Object getPreference(String key) {
         return preferencesModel.getPreference(key);
     }
 
+    @Override
     public String getPreferenceAsString(String key, String defaultValue) {
         Object value = preferencesModel.getPreference(key);
         return value != null ? value.toString() : defaultValue;
     }
 
+    @Override
     public void setPreference(String key, Object value) {
         preferencesModel.setPreference(key, value);
     }
@@ -40,10 +38,12 @@ public class PreferencesController {
      * Salva le preferenze tramite il model.
      * Il model emetterà l'evento PREFERENCES_SAVED.
      */
+    @Override
     public void savePreferences() {
         preferencesModel.savePreferences();
     }
 
+    @Override
     public String getCurrentLanguage() {
         Object langTag = preferencesModel.getPreference("language-tag");
         return langTag != null ? langTag.toString() : "en-US";
@@ -53,6 +53,7 @@ public class PreferencesController {
      * Notifica che l'utente ha annullato le modifiche alle preferenze.
      * Il model emetterà l'evento PREFERENCES_CANCELLED.
      */
+    @Override
     public void notifyPreferencesCancelled() {
         preferencesModel.notifyCancelled();
     }

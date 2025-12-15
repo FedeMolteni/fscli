@@ -3,6 +3,8 @@ package ch.supsi.fscli.backend.business.commands;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.filesystem.DirectoryNode;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
+import com.google.inject.Inject;
+import java.util.List;
 
 /**
  * Implementation of the 'touch' command.
@@ -13,13 +15,8 @@ public final class TouchCommand implements ICommand {
     private String[] args;
     private final TranslationsController translationsController;
 
-    // Costruttore pubblico - usato in produzione
-    public TouchCommand() {
-        this(TranslationsController.getInstance());
-    }
-
-    // Costruttore package-private - usato nei test per dependency injection
-    TouchCommand(TranslationsController translationsController) {
+    @Inject
+    public TouchCommand(TranslationsController translationsController) {
         this.translationsController = translationsController;
     }
 
@@ -32,6 +29,14 @@ public final class TouchCommand implements ICommand {
         StringBuilder out = new StringBuilder();
 
         for (String rawPath : args) {
+            List<FileSystem.PathMatch> matches = fs.resolvePathWithWildcards(rawPath);
+
+            // If matches exist, touch is a no-op (files already exist)
+            if (!matches.isEmpty()) {
+                continue;
+            }
+
+            // No matches: try to create the file using the literal path
             FileSystem.ResolvedPath rp = fs.resolveParentDirectory(rawPath);
 
             if (rp == null) {
@@ -43,7 +48,7 @@ public final class TouchCommand implements ICommand {
             DirectoryNode parent = rp.getParent();
             String fileName = rp.getName();
 
-            // If the entry already exists, touch is a no-op in this simplified filesystem
+            // Double-check: if the entry already exists, touch is a no-op
             if (parent.getChildId(fileName) != null) {
                 continue;
             }

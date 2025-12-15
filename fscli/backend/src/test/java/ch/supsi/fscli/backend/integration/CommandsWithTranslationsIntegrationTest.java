@@ -1,16 +1,13 @@
 package ch.supsi.fscli.backend.integration;
 
+import ch.supsi.fscli.backend.TestInjector;
+import ch.supsi.fscli.backend.application.preferences.PreferencesController;
 import ch.supsi.fscli.backend.application.translations.TranslationsController;
 import ch.supsi.fscli.backend.business.commands.*;
 import ch.supsi.fscli.backend.business.filesystem.FileSystem;
-import ch.supsi.fscli.backend.business.preferences.PreferencesModel;
-import ch.supsi.fscli.backend.business.translations.TranslationsModel;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,35 +19,25 @@ import static org.junit.jupiter.api.Assertions.*;
 class CommandsWithTranslationsIntegrationTest {
 
     private FileSystem fs;
+    private PreferencesController preferencesController;
+    private TranslationsController translationsController;
 
     @BeforeEach
-    void setUp() throws Exception {
-        // Reset tutti i singleton
-        resetSingleton(FileSystem.class, "myself");
-        resetSingleton(TranslationsController.class, "myself");
-        resetSingleton(TranslationsModel.class, "myself");
-        resetSingleton(PreferencesModel.class, "myself");
-
-        fs = FileSystem.getInstance();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        // Reset singleton dopo ogni test
-        resetSingleton(FileSystem.class, "myself");
-        resetSingleton(TranslationsController.class, "myself");
-        resetSingleton(TranslationsModel.class, "myself");
-        resetSingleton(PreferencesModel.class, "myself");
+    void setUp() {
+        TestInjector.reset();
+        fs = TestInjector.getInstance(FileSystem.class);
+        preferencesController = TestInjector.getInstance(PreferencesController.class);
+        translationsController = TestInjector.getInstance(TranslationsController.class);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"en-US", "it-CH"})
-    void changeDirectoryCommandUsesTranslations(String languageTag) throws Exception {
+    void changeDirectoryCommandUsesTranslations(String languageTag) {
         // Imposta la lingua
         setLanguage(languageTag);
 
-        // Crea il comando (userà TranslationsController.getInstance())
-        ChangeDirectoryCommand command = new ChangeDirectoryCommand();
+        // Crea il comando usando l'injector
+        ChangeDirectoryCommand command = TestInjector.getInstance(ChangeDirectoryCommand.class);
 
         // Test: errore quando directory non esiste
         command.setArgs(new String[] {"nonexistent"});
@@ -77,10 +64,10 @@ class CommandsWithTranslationsIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"en-US", "it-CH"})
-    void moveCommandUsesTranslations(String languageTag) throws Exception {
+    void moveCommandUsesTranslations(String languageTag) {
         setLanguage(languageTag);
 
-        MoveCommand command = new MoveCommand();
+        MoveCommand command = TestInjector.getInstance(MoveCommand.class);
 
         // Test: errore quando source non esiste
         command.setArgs(new String[] {"missing", "dest"});
@@ -98,10 +85,10 @@ class CommandsWithTranslationsIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"en-US", "it-CH"})
-    void helpCommandUsesTranslations(String languageTag) throws Exception {
+    void helpCommandUsesTranslations(String languageTag) {
         setLanguage(languageTag);
 
-        HelpCommand command = new HelpCommand();
+        HelpCommand command = TestInjector.getInstance(HelpCommand.class);
 
         // Test: lista comandi
         String result = command.execute(fs);
@@ -125,10 +112,10 @@ class CommandsWithTranslationsIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"en-US", "it-CH"})
-    void clearCommandUsesTranslations(String languageTag) throws Exception {
+    void clearCommandUsesTranslations(String languageTag) {
         setLanguage(languageTag);
 
-        ClearCommand command = new ClearCommand();
+        ClearCommand command = TestInjector.getInstance(ClearCommand.class);
 
         // Test: con argomenti ritorna usage
         command.setArgs(new String[] {"extra"});
@@ -147,10 +134,10 @@ class CommandsWithTranslationsIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"en-US", "it-CH"})
-    void touchCommandUsesTranslations(String languageTag) throws Exception {
+    void touchCommandUsesTranslations(String languageTag) {
         setLanguage(languageTag);
 
-        TouchCommand command = new TouchCommand();
+        TouchCommand command = TestInjector.getInstance(TouchCommand.class);
 
         // Test: errore quando parent directory manca
         command.setArgs(new String[] {"missing/file.txt"});
@@ -163,10 +150,10 @@ class CommandsWithTranslationsIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"en-US", "it-CH"})
-    void makeDirectoryCommandUsesTranslations(String languageTag) throws Exception {
+    void makeDirectoryCommandUsesTranslations(String languageTag) {
         setLanguage(languageTag);
 
-        MakeDirectoryCommand command = new MakeDirectoryCommand();
+        MakeDirectoryCommand command = TestInjector.getInstance(MakeDirectoryCommand.class);
 
         // Test: errore quando parent directory manca
         command.setArgs(new String[] {"missing/dir"});
@@ -180,22 +167,13 @@ class CommandsWithTranslationsIntegrationTest {
     /**
      * Helper per impostare la lingua corrente
      */
-    private void setLanguage(String languageTag) throws Exception {
-        PreferencesModel prefs = PreferencesModel.getInstance();
+    private void setLanguage(String languageTag) {
+        preferencesController.setPreference("language-tag", languageTag);
 
-        prefs.setPreference("language-tag", languageTag);
-
-        // Reset TranslationsController per forzare reload
-        resetSingleton(TranslationsController.class, "myself");
-        resetSingleton(TranslationsModel.class, "myself");
-    }
-
-    /**
-     * Helper per resettare un singleton usando reflection
-     */
-    private void resetSingleton(Class<?> clazz, String fieldName) throws Exception {
-        Field instance = clazz.getDeclaredField(fieldName);
-        instance.setAccessible(true);
-        instance.set(null, null);
+        // Reset TestInjector per ricaricare le traduzioni
+        TestInjector.reset();
+        fs = TestInjector.getInstance(FileSystem.class);
+        preferencesController = TestInjector.getInstance(PreferencesController.class);
+        translationsController = TestInjector.getInstance(TranslationsController.class);
     }
 }

@@ -1,30 +1,28 @@
 package ch.supsi.fscli.frontend.model;
 
-import ch.supsi.fscli.backend.application.pom.PomInformationController;
+import ch.supsi.fscli.backend.application.pom.PomInformationControllerInterface;
+import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.observer.*;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 /**
  * Model per le informazioni dell'applicazione (About dialog).
  * Implementa Observable per notificare quando la finestra About viene aperta.
  */
-public class InformationModel implements Observable {
-    private static InformationModel myself;
-    private final PomInformationController pomInformationController;
+@Singleton
+public class InformationModel implements InformationModelInterface, Observable {
+    private final PomInformationControllerInterface pomInformationController;
     private final ObservableSupport observableSupport;
 
-    protected InformationModel() {
-        pomInformationController = PomInformationController.getInstance();
+    @Inject
+    public InformationModel() {
+        // Ottieni PomInformationController tramite dependency injection
+        pomInformationController = BackendInjector.getInstance(PomInformationControllerInterface.class);
         this.observableSupport = new ObservableSupport(this);
     }
 
-    public static InformationModel getInstance() {
-        if (myself == null) {
-            myself = new InformationModel();
-        }
-
-        return myself;
-    }
-
+    @Override
     public String getBackendVersion(){
         return pomInformationController.getBackendVersion();
     }
@@ -32,6 +30,7 @@ public class InformationModel implements Observable {
     /**
      * Notifica gli observer che la finestra About è stata aperta.
      */
+    @Override
     public void notifyAboutDialogOpened() {
         observableSupport.notifyObservers(new ObserverEvent(EventType.ABOUT_DIALOG_OPENED, null));
     }
@@ -39,6 +38,7 @@ public class InformationModel implements Observable {
     /**
      * Notifica gli observer che la finestra Help è stata aperta.
      */
+    @Override
     public void notifyHelpDialogOpened() {
         observableSupport.notifyObservers(new ObserverEvent(EventType.HELP_DIALOG_OPENED, null));
     }

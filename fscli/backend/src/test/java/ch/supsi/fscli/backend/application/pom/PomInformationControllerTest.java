@@ -1,5 +1,6 @@
 package ch.supsi.fscli.backend.application.pom;
 
+import ch.supsi.fscli.backend.TestInjector;
 import ch.supsi.fscli.backend.business.pom.PomInformationModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,15 +9,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class PomInformationControllerTest {
 
     private PomInformationController controller;
+    private PomInformationModel model;
 
     @BeforeEach
     void setUp() {
-        controller = PomInformationController.getInstance();
+        TestInjector.reset();
+        controller = TestInjector.getInstance(PomInformationController.class);
+        model = TestInjector.getInstance(PomInformationModel.class);
     }
 
     @Test
     void testGetBackendVersionReturnsSameAsModel() {
-        String modelVersion = PomInformationModel.getInstance().getBackendVersion();
+        String modelVersion = model.getBackendVersion();
         String controllerVersion = controller.getBackendVersion();
         assertEquals(modelVersion, controllerVersion,
             "Controller version should match the model version");

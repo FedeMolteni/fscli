@@ -1,30 +1,27 @@
 package ch.supsi.fscli.frontend.controller;
 
 import ch.supsi.fscli.frontend.model.TranslationsModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 import java.util.List;
 
-public class TranslationController {
-
-    private static TranslationController instance;
+@Singleton
+public class TranslationController implements TranslationControllerInterface {
 
     private final TranslationsModel translationsModel;
 
-    private TranslationController() {
-        this.translationsModel = TranslationsModel.getInstance();
+    @Inject
+    public TranslationController(TranslationsModel translationsModel) {
+        this.translationsModel = translationsModel;
     }
 
-    public static TranslationController getInstance() {
-        if (instance == null) {
-            instance = new TranslationController();
-        }
-        return instance;
-    }
-
+    @Override
     public String translate(String key) {
         return translationsModel.translate(key);
     }
 
+    @Override
     public List<String> getSupportedLanguageTags() {
         return translationsModel.getSupportedLanguageTags();
     }

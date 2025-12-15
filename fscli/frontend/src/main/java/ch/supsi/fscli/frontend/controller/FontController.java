@@ -1,17 +1,26 @@
 package ch.supsi.fscli.frontend.controller;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.scene.Node;
 
 import java.util.Locale;
 
-public final class FontController {
+@Singleton
+public final class FontController implements FontControllerInterface {
 
     private static final String DEFAULT_FONT_FAMILY = "Arial";
     private static final double DEFAULT_FONT_SIZE = 14.0;
 
-    private FontController() {}
+    private final PreferencesController preferencesController;
 
-    public static void applyFont(Node node, String fontFamily, double fontSize) {
+    @Inject
+    public FontController(PreferencesController preferencesController) {
+        this.preferencesController = preferencesController;
+    }
+
+    @Override
+    public void applyFont(Node node, String fontFamily, double fontSize) {
         if (node == null) {
             return;
         }
@@ -30,8 +39,8 @@ public final class FontController {
      * @param node
      * @param viewName
      */
-    public static void applyFont(Node node, String viewName) {
-        PreferencesController preferencesController = PreferencesController.getInstance();
+    @Override
+    public void applyFont(Node node, String viewName) {
 
         String fontFamily = DEFAULT_FONT_FAMILY;
         double fontSize = DEFAULT_FONT_SIZE;

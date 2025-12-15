@@ -3,25 +3,22 @@ package ch.supsi.fscli.frontend.controller;
 import ch.supsi.fscli.frontend.model.TranslationsModel;
 import ch.supsi.fscli.frontend.view.FeedbackView;
 import ch.supsi.fscli.frontend.view.LogViewFxml;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
-public class FeedbackController {
+@Singleton
+public class FeedbackController implements FeedbackControllerInterface {
 
-    private static FeedbackController myself;
     private final TranslationsModel translations;
     private final FeedbackView feedbackView;
 
-    private FeedbackController() {
-        translations = TranslationsModel.getInstance();
-        feedbackView = LogViewFxml.getInstance();
+    @Inject
+    public FeedbackController(TranslationsModel translations, LogViewFxml feedbackView) {
+        this.translations = translations;
+        this.feedbackView = feedbackView;
     }
 
-    public static FeedbackController getInstance() {
-        if (myself == null) {
-            myself = new FeedbackController();
-        }
-        return myself;
-    }
-
+    @Override
     public void appendLocalizedMessage(String key) {
         String message = translations.translate(key);
         feedbackView.appendMessage(message);
@@ -32,6 +29,7 @@ public class FeedbackController {
      *
      * @param message - il messaggio da visualizzare
      */
+    @Override
     public void appendMessage(String message) {
         feedbackView.appendMessage(message);
     }

@@ -1,36 +1,28 @@
 package ch.supsi.fscli.backend.application.translations;
 
 import ch.supsi.fscli.backend.application.preferences.PreferencesBusinessInterface;
-import ch.supsi.fscli.backend.business.preferences.PreferencesModel;
-import ch.supsi.fscli.backend.business.translations.TranslationsModel;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 import java.util.List;
 
-public class TranslationsController {
-
-    private static TranslationsController myself;
+@Singleton
+public class TranslationsController implements TranslationsControllerInterface {
 
     private final TranslationsBusinessInterface translationsModel;
 
     private final PreferencesBusinessInterface preferencesModel;
 
-    protected TranslationsController() {
-        System.out.println("[DEBUG] Creating TranslationsController singleton");
-        this.preferencesModel = PreferencesModel.getInstance();
-        this.translationsModel = TranslationsModel.getInstance();
+    @Inject
+    public TranslationsController(TranslationsBusinessInterface translationsModel, PreferencesBusinessInterface preferencesModel) {
+        System.out.println("[DEBUG] Creating TranslationsController with DI");
+        this.preferencesModel = preferencesModel;
+        this.translationsModel = translationsModel;
 
         String currentLanguage = preferencesModel.getCurrentLanguage();
         System.out.println("[DEBUG] Current language from preferences: " + currentLanguage);
         this.translationsModel.changeLanguage(currentLanguage);
         System.out.println("[DEBUG] TranslationsController initialized");
-    }
-
-    public static TranslationsController getInstance() {
-        if (myself == null) {
-            myself = new TranslationsController();
-        }
-
-        return myself;
     }
 
     /**
@@ -40,10 +32,12 @@ public class TranslationsController {
      *
      * @return String
      */
+    @Override
     public String translate(String key) {
         return this.translationsModel.translate(key);
     }
 
+    @Override
     public List<String> getSupportedLanguageTags() {
         return this.translationsModel.getSupportedLanguageTags();
     }

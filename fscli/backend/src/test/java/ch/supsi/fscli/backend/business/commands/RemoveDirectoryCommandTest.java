@@ -6,7 +6,7 @@ import ch.supsi.fscli.backend.business.filesystem.FileSystem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
+import ch.supsi.fscli.backend.TestInjector;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,14 +17,9 @@ class RemoveDirectoryCommandTest {
     private TranslationsController mockTranslations;
 
     @BeforeEach
-    void setUp() throws Exception {
-        // Reset FileSystem singleton
-        Field instance = FileSystem.class.getDeclaredField("myself");
-        instance.setAccessible(true);
-        instance.set(null, null);
-
-        fs = FileSystem.getInstance();
-
+    void setUp() {
+        TestInjector.reset();
+        fs = TestInjector.getInstance(FileSystem.class);
         mockTranslations = CommandTestHelper.createMockTranslationsController();
         command = new RemoveDirectoryCommand(mockTranslations);
     }
@@ -126,5 +121,63 @@ class RemoveDirectoryCommandTest {
         assertNull(root.getChildId("tmp1"), "First empty dir should be removed");
         assertNull(root.getChildId("tmp2"), "Second empty dir should be removed");
         assertNotNull(root.getChildId("keep"), "Non-empty directory should remain");
+    }
+
+    @Test
+    void supportsWildcardToRemoveAllEmptyDirectories() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createDirectory(root, "tmp1");
+        fs.createDirectory(root, "tmp2");
+        fs.createDirectory(root, "keep");
+
+        command.setArgs(new String[] {"*"});
+        String result = command.execute(fs);
+
+        assertEquals("", result, "Should complete without errors");
+        assertNull(root.getChildId("tmp1"));
+        assertNull(root.getChildId("tmp2"));
+        assertNull(root.getChildId("keep"));
+    }
+
+    @Test
+    void errorsWhenWildcardMatchesNonEmptyDirectory() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        DirectoryNode dir = fs.createDirectory(root, "temp1");
+        fs.createFile(dir, "file.txt");
+
+        command.setArgs(new String[] {"*"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error");
+        assertTrue(result.contains("Directory not empty"), "Should mention directory not empty");
+        assertNotNull(root.getChildId("temp1"));
+    }
+
+    @Test
+    void errorsWhenWildcardMatchesFile() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createFile(root, "file.txt");
+
+        command.setArgs(new String[] {"*"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error");
+        assertTrue(result.contains("Not a directory") || result.contains("not a directory"), "Should mention not a directory");
+        assertNotNull(root.getChildId("file.txt"));
+    }
+
+    @Test
+    void rejectsUnsupportedWildcardPattern() {
+        DirectoryNode root = fs.getCurrentDirectory();
+        fs.createDirectory(root, "tmp1");
+
+        // tmp* is NOT supported (only * is)
+        command.setArgs(new String[] {"tmp*"});
+        String result = command.execute(fs);
+
+        assertFalse(result.isEmpty(), "Should return error");
+        assertTrue(result.contains("rmdir:"), "Error should start with rmdir:");
+        assertTrue(result.contains("tmp*"), "Error should mention pattern");
+        assertNotNull(root.getChildId("tmp1"), "Directory should remain");
     }
 }

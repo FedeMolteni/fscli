@@ -6,7 +6,7 @@ import ch.supsi.fscli.frontend.observer.*;
  * Classe base per i modelli del frontend.
  * Implementa Observable per permettere alle view di osservare i cambiamenti di stato.
  */
-public abstract class AbstractModel implements Observable {
+public abstract class AbstractModel implements AbstractModelInterface, Observable {
     private boolean hasUnsavedChanges = false;
 
     // Observer support per gestire la lista di observer
@@ -16,6 +16,7 @@ public abstract class AbstractModel implements Observable {
         this.observableSupport = new ObservableSupport(this);
     }
 
+    @Override
     public boolean hasUnsavedChanges() {
         return hasUnsavedChanges;
     }
@@ -25,6 +26,7 @@ public abstract class AbstractModel implements Observable {
      *
      * @param hasUnsavedChanges - nuovo valore del flag
      */
+    @Override
     public void setHasUnsavedChanges(boolean hasUnsavedChanges) {
         if (this.hasUnsavedChanges != hasUnsavedChanges) {
             this.hasUnsavedChanges = hasUnsavedChanges;

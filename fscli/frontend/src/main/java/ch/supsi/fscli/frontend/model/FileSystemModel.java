@@ -1,28 +1,24 @@
 package ch.supsi.fscli.frontend.model;
 
-import ch.supsi.fscli.backend.application.commands.CommandController;
+import ch.supsi.fscli.backend.application.commands.CommandControllerInterface;
+import ch.supsi.fscli.backend.di.BackendInjector;
 import ch.supsi.fscli.frontend.observer.EventType;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
-public class FileSystemModel extends AbstractModel {
+@Singleton
+public class FileSystemModel extends AbstractModel implements FileSystemModelInterface {
 
-    private static FileSystemModel myself;
-
-    private final CommandController commandController;
+    private final CommandControllerInterface commandController;
 
     // Percorso del file corrente del filesystem (null se nuovo filesystem non salvato)
     private String currentFilePath;
 
-    private FileSystemModel() {
-        commandController = CommandController.getInstance();
+    @Inject
+    public FileSystemModel() {
+        // Ottieni CommandController dal backend injector usando dependency injection
+        commandController = BackendInjector.getInstance(CommandControllerInterface.class);
         currentFilePath = null;
-    }
-
-    public static FileSystemModel getInstance() {
-        if (myself == null) {
-            myself = new FileSystemModel();
-        }
-
-        return myself;
     }
 
     /**
@@ -33,6 +29,7 @@ public class FileSystemModel extends AbstractModel {
      * @param s - user's input in text area
      * @return the output of the command or null if no valid expression was found
      */
+    @Override
     public String processCommand(String s) {
         if (s == null || s.isEmpty()) {
             return null;
@@ -71,6 +68,7 @@ public class FileSystemModel extends AbstractModel {
      *
      * @return il percorso del file o null se il filesystem non è stato ancora salvato
      */
+    @Override
     public String getCurrentFilePath() {
         return currentFilePath;
     }
@@ -80,6 +78,7 @@ public class FileSystemModel extends AbstractModel {
      *
      * @param currentFilePath - il percorso del file (null per resettare)
      */
+    @Override
     public void setCurrentFilePath(String currentFilePath) {
         this.currentFilePath = currentFilePath;
     }

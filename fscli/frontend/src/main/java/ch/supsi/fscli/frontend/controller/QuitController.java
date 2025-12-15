@@ -2,28 +2,26 @@ package ch.supsi.fscli.frontend.controller;
 
 
 import ch.supsi.fscli.frontend.model.TranslationsModel;
-import ch.supsi.fscli.frontend.model.AbstractModel;
+import ch.supsi.fscli.frontend.model.AbstractModelInterface;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 
+@Singleton
 public class QuitController implements QuitInterface{
-    private static QuitController instance;
     private final TranslationsModel translationsController;
+    private final PreferencesController preferencesController;
 
-    private QuitController() {
-        this.translationsController = TranslationsModel.getInstance();
-    }
-
-    public static QuitController getInstance() {
-        if (instance == null) {
-            instance = new QuitController();
-        }
-        return instance;
+    @Inject
+    public QuitController(TranslationsModel translationsController, PreferencesController preferencesController) {
+        this.translationsController = translationsController;
+        this.preferencesController = preferencesController;
     }
 
     @Override
-    public void handleQuit(AbstractModel model) {
+    public void handleQuit(AbstractModelInterface model) {
         String title = translationsController.translate("menu.quit.title");
         String header = translationsController.translate("menu.quit.header");
         String content = translationsController.translate("menu.quit.content");
@@ -48,7 +46,7 @@ public class QuitController implements QuitInterface{
                 }
             });
         } else {
-            PreferencesController.getInstance().savePreferences();
+            preferencesController.savePreferences();
             Platform.exit();
         }
     }
